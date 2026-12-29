@@ -2,23 +2,35 @@ name: verify
 
 on:
   push:
+    branches: ["**"]
+    paths-ignore:
+      - "**.md"
+      - "LICENSE.txt"
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "LICENSE.txt"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   cursors:
     name: Cursor files & reproducible build
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install Pillow
-        run: python -m pip install --disable-pip-version-check pillow
+        run: python -m pip install --disable-pip-version-check "pillow==12.3.0"
       - name: Regenerate cursors and check for drift
         shell: pwsh
         run: |
@@ -34,6 +46,7 @@ jobs:
   installer:
     name: Installer smoke test (install, reinstall, uninstall)
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - name: Run installer smoke test
