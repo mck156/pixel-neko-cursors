@@ -54,7 +54,10 @@ def render_theme(out_dir, title, cn_sub, en_sub, bg, ink, soft, accent, accent_s
     d.text((72, H - 44), "Pixel Neko Series", font=_font(FONT_M, 15), fill=soft)
     d.text((W - 72, H - 44), "github.com/mck156/pixel-neko-cursors",
            font=_font(FONT_M, 14), fill=soft, anchor="ra")
-    base.save(out_dir / "preview.png", optimize=True)
+    preview = base.copy()
+    icon0 = _scaled(anim_frames[0], icon_size)
+    preview.paste(icon0, anim_xy, icon0)
+    preview.save(out_dir / "preview.png", optimize=True)
 
     # ---- animated hero (8 frames)
     frames = []
