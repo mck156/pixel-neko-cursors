@@ -13,8 +13,8 @@ jobs:
     name: Cursor files & reproducible build
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install Pillow
@@ -35,7 +35,7 @@ jobs:
     name: Installer smoke test (install, reinstall, uninstall)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run installer smoke test
         shell: powershell
         run: ./source/test_installer.ps1
