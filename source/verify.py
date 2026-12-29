@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 THEMES_DIR = ROOT / "themes"
-THEME_IDS = ["pixel-neko", "noir-neko"]
+THEME_IDS = ["pixel-neko", "noir-neko", "cyber-neko", "vapor-neko"]
 DEFAULT_THEME = "pixel-neko"
 BASE = 16
 SIZES = [32, 48, 64, 96, 128]

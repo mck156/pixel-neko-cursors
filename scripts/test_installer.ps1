@@ -47,7 +47,7 @@ Get-ChildItem -LiteralPath $themesRoot -Directory | Sort-Object Name | ForEach-O
     $meta = Get-Content -LiteralPath $mf -Raw -Encoding UTF8 | ConvertFrom-Json
     $themes += [pscustomobject]@{ Dir = $_.FullName; Id = [string]$meta.id; Scheme = [string]$meta.schemeName; InstallDir = [string]$meta.installDir }
 }
-Assert-True ($themes.Count -ge 2) "expected at least two themes, found $($themes.Count)"
+Assert-True ($themes.Count -ge 4) "expected at least four themes, found $($themes.Count)"
 
 # Clean start
 $anyDest = $false

@@ -1,0 +1,8 @@
+{
+  "id": "cyber-neko",
+  "displayName": "Cyber Neko",
+  "description": "赛博霓虹猫",
+  "schemeName": "Cyber Neko",
+  "installDir": "CyberNeko",
+  "order": 3
+}

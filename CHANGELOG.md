@@ -22,6 +22,9 @@
 - 简化安装命令：根目录 `install.bat` 转发参数，`.\install.bat 2` 直接切换到 Noir Neko、`.\install.bat 1` 切回 Pixel Neko，也接受 `noir-neko` / `pixel-neko` 或 `noir` / `pixel` 别名；无参数仍显示菜单。自定义配色命令简化为 `.\install.bat 1 -CursorsDir .\my-sky`；长 PowerShell 调用只保留给开发 / 自动化。
 - 效果图重做：每主题改为简洁的主视觉动图（1280×640，浅色背景：大标题 + 英文 tagline + 吉祥物 + 5 个代表光标 + 单个动效；Pixel Neko 动「后台运行」，Noir Neko 动「忙」）；新增浅色底的 `roles.png`（17 个角色、中文标签、长标签换行）作为全部角色一览；移除旧的双色 17 格大海报与独立动画区，README 直接并排两张主视觉动图并链接 `roles.png`。
 - README 文案精简：去掉编排/展示说明与重复的规格叙述，只保留主题介绍、安装与切换、注意事项、角色对照、自定义配色、开发验证与许可等对了解和使用项目有帮助的内容。
+- 新主题 **Cyber Neko · 赛博霓虹猫**（`themes/cyber-neko/`，菜单 3）：深靛机体 + 霓虹青描边 + 荧光品红 / 酸橙点缀的赛博风格，17 个角色、多尺寸、2 个 8 帧动画与深色主视觉动图 / 角色一览。
+- 新主题 **Vapor Neko · 落日蒸汽波猫**（`themes/vapor-neko/`，菜单 4）：落日粉→橙→紫渐变填充 + 深紫描边 + 电光青点缀，17 个角色、多尺寸、2 个 8 帧动画与主视觉动图 / 角色一览。
+- 新增 `source/make_cyber_theme.py` / `make_cyber_preview.py`、`source/make_vapor_theme.py` / `make_vapor_preview.py`；`verify.py` 与 CI 矩阵扩展到 4 套主题，安装菜单自动显示 4 个选项，README / 使用说明同步为四主题。
 
 ## v1.0.1 — 2026-12-29
 

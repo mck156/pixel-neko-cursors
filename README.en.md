@@ -5,7 +5,7 @@
 
 [简体中文](README.md) | **English**
 
-Two original pixel-art cat cursor themes for Windows. Each covers all 17 cursor roles in Windows 11's Mouse Properties (including Pin and Person), embeds five sizes for static cursors (32 / 48 / 64 / 96 / 128 px), and includes two 8-frame animations (Working in Background and Busy). All pixel art is original.
+Four original pixel-art cat cursor themes for Windows. Each covers all 17 cursor roles in Windows 11's Mouse Properties (including Pin and Person), embeds five sizes for static cursors (32 / 48 / 64 / 96 / 128 px), and includes two 8-frame animations (Working in Background and Busy). All pixel art is original.
 
 ## Themes
 
@@ -13,13 +13,19 @@ Two original pixel-art cat cursor themes for Windows. Each covers all 17 cursor 
 | --- | --- | --- | --- |
 | **Pixel Neko** | Pastel pink / cream white, soft and cute | `Pixel Neko` | 1 |
 | **Noir Neko** | High-contrast black & white with amber accents, crisp | `Noir Neko` | 2 |
+| **Cyber Neko** | Deep indigo body, neon cyan outline, magenta / acid-lime accents, cyberpunk | `Cyber Neko` | 3 |
+| **Vapor Neko** | Sunset pink → orange → violet gradient, indigo outline, aqua accents, vaporwave | `Vapor Neko` | 4 |
 
 <p align="center">
   <img src="themes/pixel-neko/preview-anim.gif" width="49%" alt="Pixel Neko" />
   <img src="themes/noir-neko/preview-anim.gif" width="49%" alt="Noir Neko" />
 </p>
+<p align="center">
+  <img src="themes/cyber-neko/preview-anim.gif" width="49%" alt="Cyber Neko" />
+  <img src="themes/vapor-neko/preview-anim.gif" width="49%" alt="Vapor Neko" />
+</p>
 
-All cursor roles: [Pixel Neko](themes/pixel-neko/roles.png) · [Noir Neko](themes/noir-neko/roles.png)
+All cursor roles: [Pixel Neko](themes/pixel-neko/roles.png) · [Noir Neko](themes/noir-neko/roles.png) · [Cyber Neko](themes/cyber-neko/roles.png) · [Vapor Neko](themes/vapor-neko/roles.png)
 
 ## Install & switch
 
@@ -27,6 +33,8 @@ Double-click **`install.bat`** in the repository root and choose from the menu:
 
 - `1` Pixel Neko
 - `2` Noir Neko
+- `3` Cyber Neko
+- `4` Vapor Neko
 - `0` Exit
 
 The active theme is marked in the menu. To switch, run `install.bat` again and pick the other theme; no uninstall is needed. From a terminal you can skip the menu:
@@ -34,7 +42,9 @@ The active theme is marked in the menu. To switch, run `install.bat` again and p
 ```powershell
 .\install.bat 1          # Pixel Neko
 .\install.bat 2          # Noir Neko
-.\install.bat noir-neko  # theme IDs and aliases (pixel / noir) also work
+.\install.bat 3          # Cyber Neko
+.\install.bat 4          # Vapor Neko
+.\install.bat cyber-neko # theme IDs and aliases (pixel / noir / cyber / vapor) also work
 ```
 
 - **Download**: use `Code → Download ZIP` on the repository page or `git clone`. The v1.0.1 Release is an older single-theme snapshot without Noir Neko or the multi-theme installer.
@@ -49,7 +59,7 @@ If Windows shows "Windows protected your PC", click "More info → Run anyway", 
 - Tested on Windows 11 24H2 (build 26100); **Windows 10 is untested** (the 17-slot scheme and Pin / Person roles are Windows 11 features).
 - **"Pointer color / size" in Windows 11 Settings only restyle built-in cursors**: changing them resets a custom scheme to the default cursors; run `install.bat` again and choose the active theme to restore it. Static cursors embed five native sizes so Windows can pick the right one for your display scaling.
 - **Windows light/dark mode does not switch mouse cursors.** Both themes use dark outlines with bright fills, so they stay readable on light and dark backgrounds.
-- The themes install to `%LOCALAPPDATA%\Microsoft\Windows\Cursors\PixelNeko\` and `...\NoirNeko\`, and each appears in the Scheme dropdown under Control Panel → Mouse → Pointers.
+- The themes install to the `PixelNeko`, `NoirNeko`, `CyberNeko` and `VaporNeko` folders under `%LOCALAPPDATA%\Microsoft\Windows\Cursors\`, and each appears in the Scheme dropdown under Control Panel → Mouse → Pointers.
 
 ## Manual install
 
@@ -89,7 +99,7 @@ python source\verify.py --dir .\my-sky
 .\install.bat 1 -CursorsDir .\my-sky
 ```
 
-`--out` is resolved against the repository root; omit it to write into the default theme's `cursors/`. Run `.\install.bat 1` again to return to the default colors. Noir Neko uses a fixed high-contrast black & white palette.
+`--out` is resolved against the repository root; omit it to write into the default theme's `cursors/`. Run `.\install.bat 1` again to return to the default colors. Noir Neko, Cyber Neko and Vapor Neko currently use fixed palettes.
 
 <details>
 <summary><strong>Development &amp; verification</strong></summary>
@@ -100,10 +110,16 @@ Requires Python 3 and Pillow 12.3.0 (preview generation additionally needs the M
 python -m pip install "pillow==12.3.0"
 python source\make_theme.py         # Pixel Neko cursors
 python source\make_noir_theme.py    # Noir Neko cursors
+python source\make_cyber_theme.py   # Cyber Neko cursors
+python source\make_vapor_theme.py   # Vapor Neko cursors
 python source\make_preview.py       # Pixel Neko hero / GIF / roles sheet
 python source\make_noir_preview.py  # Noir Neko hero / GIF / roles sheet
+python source\make_cyber_preview.py # Cyber Neko hero / GIF / roles sheet
+python source\make_vapor_preview.py # Vapor Neko hero / GIF / roles sheet
 python source\verify.py --theme pixel-neko
 python source\verify.py --theme noir-neko
+python source\verify.py --theme cyber-neko
+python source\verify.py --theme vapor-neko
 python source\package_release.py    # build dist\PixelNeko-Cursors.zip
 ```
 

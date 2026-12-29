@@ -1,0 +1,8 @@
+{
+  "id": "vapor-neko",
+  "displayName": "Vapor Neko",
+  "description": "落日蒸汽波猫",
+  "schemeName": "Vapor Neko",
+  "installDir": "VaporNeko",
+  "order": 4
+}

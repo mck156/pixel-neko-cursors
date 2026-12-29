@@ -5,7 +5,7 @@
 
 **简体中文** | [English](README.en.md)
 
-两套原创的像素猫 Windows 鼠标指针主题。每套覆盖 Windows 11 鼠标属性的全部 17 个角色（含「位置选择」「个人选择」），静态光标内嵌 32/48/64/96/128 五档尺寸，后台运行与忙两个动画各 8 帧；所有像素画均为原创。
+四套原创的像素猫 Windows 鼠标指针主题。每套覆盖 Windows 11 鼠标属性的全部 17 个角色（含「位置选择」「个人选择」），静态光标内嵌 32/48/64/96/128 五档尺寸，后台运行与忙两个动画各 8 帧；所有像素画均为原创。
 
 ## 主题
 
@@ -13,13 +13,19 @@
 | --- | --- | --- | --- |
 | **Pixel Neko** | 粉彩粉 / 奶油白，圆润可爱 | `Pixel Neko` | 1 |
 | **Noir Neko** | 黑白高对比 + 琥珀黄点睛，锐利干净 | `Noir Neko` | 2 |
+| **Cyber Neko** | 深靛机体 + 霓虹青描边 + 荧光品红 / 酸橙，赛博霓虹 | `Cyber Neko` | 3 |
+| **Vapor Neko** | 落日粉 → 橙 → 紫渐变 + 深紫描边 + 电光青，蒸汽波 | `Vapor Neko` | 4 |
 
 <p align="center">
   <img src="themes/pixel-neko/preview-anim.gif" width="49%" alt="Pixel Neko" />
   <img src="themes/noir-neko/preview-anim.gif" width="49%" alt="Noir Neko" />
 </p>
+<p align="center">
+  <img src="themes/cyber-neko/preview-anim.gif" width="49%" alt="Cyber Neko" />
+  <img src="themes/vapor-neko/preview-anim.gif" width="49%" alt="Vapor Neko" />
+</p>
 
-全部角色一览：[Pixel Neko](themes/pixel-neko/roles.png) · [Noir Neko](themes/noir-neko/roles.png)
+全部角色一览：[Pixel Neko](themes/pixel-neko/roles.png) · [Noir Neko](themes/noir-neko/roles.png) · [Cyber Neko](themes/cyber-neko/roles.png) · [Vapor Neko](themes/vapor-neko/roles.png)
 
 ## 安装与切换
 
@@ -27,6 +33,8 @@
 
 - `1` Pixel Neko
 - `2` Noir Neko
+- `3` Cyber Neko
+- `4` Vapor Neko
 - `0` 退出
 
 当前生效的主题会在菜单中标出。装过一套后再运行 `install.bat` 选另一套即可切换，不需要先卸载。终端里也可以跳过菜单：
@@ -34,7 +42,9 @@
 ```powershell
 .\install.bat 1          # Pixel Neko
 .\install.bat 2          # Noir Neko
-.\install.bat noir-neko  # 也接受主题 ID 或别名（pixel / noir）
+.\install.bat 3          # Cyber Neko
+.\install.bat 4          # Vapor Neko
+.\install.bat cyber-neko # 也接受主题 ID 或别名（pixel / noir / cyber / vapor）
 ```
 
 - **下载**：在仓库页面点 `Code → Download ZIP` 或 `git clone`。Releases 里的 v1.0.1 是较早的单主题版本，不包含 Noir Neko 与多主题安装器。
@@ -49,7 +59,7 @@
 - 在 Windows 11 24H2（build 26100）上实测；**Windows 10 未测试**（17 槽位方案以及位置选择 / 个人选择角色属于 Windows 11）。
 - **Windows 11 设置里的“指针颜色 / 大小”只作用于系统自带光标**：调整大小或颜色会把自定义方案重置为默认光标，此时重新运行 `install.bat` 并选择当前主题即可恢复。静态光标自带五档尺寸，会随显示缩放自动选用合适的一档。
 - **Windows 的浅色 / 深色模式不会切换鼠标指针。** 两套主题都采用深色描边 + 亮色主体，在白底和深底上都能看清。
-- 两套主题分别安装到 `%LOCALAPPDATA%\Microsoft\Windows\Cursors\PixelNeko\` 与 `...\NoirNeko\`，也各自出现在 控制面板 → 鼠标 → 指针 的“方案”下拉框中。
+- 四套主题分别安装到 `%LOCALAPPDATA%\Microsoft\Windows\Cursors\` 下的 `PixelNeko`、`NoirNeko`、`CyberNeko`、`VaporNeko` 文件夹，也各自出现在 控制面板 → 鼠标 → 指针 的“方案”下拉框中。
 
 ## 手动安装
 
@@ -89,7 +99,7 @@ python source\verify.py --dir .\my-sky
 .\install.bat 1 -CursorsDir .\my-sky
 ```
 
-`--out` 相对仓库根目录解析；不传则写入默认主题的 `cursors/`。恢复默认配色时再运行 `.\install.bat 1` 即可。Noir Neko 使用固定的黑白高对比配色。
+`--out` 相对仓库根目录解析；不传则写入默认主题的 `cursors/`。恢复默认配色时再运行 `.\install.bat 1` 即可。Noir Neko、Cyber Neko、Vapor Neko 目前使用固定配色。
 
 <details>
 <summary><strong>开发与验证</strong></summary>
@@ -100,10 +110,16 @@ python source\verify.py --dir .\my-sky
 python -m pip install "pillow==12.3.0"
 python source\make_theme.py         # Pixel Neko 光标
 python source\make_noir_theme.py    # Noir Neko 光标
+python source\make_cyber_theme.py   # Cyber Neko 光标
+python source\make_vapor_theme.py   # Vapor Neko 光标
 python source\make_preview.py       # Pixel Neko 主视觉 / 动图 / 角色一览
 python source\make_noir_preview.py  # Noir Neko 主视觉 / 动图 / 角色一览
+python source\make_cyber_preview.py # Cyber Neko 主视觉 / 动图 / 角色一览
+python source\make_vapor_preview.py # Vapor Neko 主视觉 / 动图 / 角色一览
 python source\verify.py --theme pixel-neko
 python source\verify.py --theme noir-neko
+python source\verify.py --theme cyber-neko
+python source\verify.py --theme vapor-neko
 python source\package_release.py    # 生成 dist\PixelNeko-Cursors.zip
 ```
 

@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theme: [pixel-neko, noir-neko]
+        theme: [pixel-neko, noir-neko, cyber-neko, vapor-neko]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -40,6 +40,8 @@ jobs:
         run: |
           python source/make_theme.py
           python source/make_noir_theme.py
+          python source/make_cyber_theme.py
+          python source/make_vapor_theme.py
           git diff --exit-code -- themes
       - name: Validate cursor files (${{ matrix.theme }})
         shell: pwsh
