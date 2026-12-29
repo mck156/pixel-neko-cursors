@@ -7,14 +7,28 @@
 
 两套原创的像素猫 Windows 鼠标指针主题，共用同一套安装器、状态自检与原始备份，可以随时来回切换。每套都包含 17 个指针角色（15 个静态 + 2 个 8 帧动画），全部用 16×16 像素网格手绘重制，导出自带多尺寸的 `.cur` / `.ani` 文件。
 
-![Pixel Neko 系列预览](series-preview.png)
+## 主题展示
+
+每个主题上方是完整静态大图，下方是动图（浅色背景；左列“后台运行”，右列“忙”）。
+
+### Pixel Neko · 粉彩像素猫
+
+![Pixel Neko 预览](themes/pixel-neko/preview.png)
+
+![Pixel Neko 动画预览（浅色背景）](themes/pixel-neko/preview-anim.gif)
+
+### Noir Neko · 高对比像素猫
+
+![Noir Neko 预览](themes/noir-neko/preview.png)
+
+![Noir Neko 动画预览（浅色背景）](themes/noir-neko/preview-anim.gif)
 
 ## 主题一览
 
-| 主题 | 风格 | 方案名 | 安装入口 | 完整预览 |
-| --- | --- | --- | --- | --- |
-| **Pixel Neko** | 粉彩粉 / 奶油白，圆润可爱 | `Pixel Neko` | `themes/pixel-neko/install.bat` | [preview.png](themes/pixel-neko/preview.png) · [动图](themes/pixel-neko/preview-anim.gif) |
-| **Noir Neko** | 黑白高对比 + 琥珀黄点睛，锐利干净 | `Noir Neko` | `themes/noir-neko/install.bat` | [preview.png](themes/noir-neko/preview.png) · [动图](themes/noir-neko/preview-anim.gif) |
+| 主题 | 风格 | 方案名 | 安装入口 |
+| --- | --- | --- | --- |
+| **Pixel Neko** | 粉彩粉 / 奶油白，圆润可爱 | `Pixel Neko` | `themes/pixel-neko/install.bat` |
+| **Noir Neko** | 黑白高对比 + 琥珀黄点睛，锐利干净 | `Noir Neko` | `themes/noir-neko/install.bat` |
 
 两套主题的角色、尺寸档位与动画规格一致：
 
@@ -22,18 +36,6 @@
 - 静态光标 5 档内嵌尺寸：32 / 48 / 64 / 96 / 128 px，高 DPI 下照样清晰。
 - 2 个动画光标：后台运行（箭头 + 旋转点）与忙（旋转环 + 中心猫脸），各 8 帧，动画帧 4 档尺寸 32 / 48 / 64 / 96 px。
 - 零第三方素材：所有像素画均为原创。
-
-## 动画预览
-
-两张动图上排为浅色背景、下排为深色背景；左列是“后台运行”，右列是“忙”。
-
-**Pixel Neko**
-
-![Pixel Neko 动画预览](themes/pixel-neko/preview-anim.gif)
-
-**Noir Neko**
-
-![Noir Neko 动画预览](themes/noir-neko/preview-anim.gif)
 
 ## 快速开始
 

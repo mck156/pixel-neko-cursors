@@ -7,14 +7,28 @@
 
 Two original pixel-art cat cursor themes for Windows, sharing one installer, health check and original-cursor backup, so you can switch between them at any time. Each theme has 17 cursor roles (15 static + 2 animated, 8 frames each), hand-drawn on a 16×16 pixel grid and exported as multi-size `.cur` / `.ani` files.
 
-![Pixel Neko Series preview](series-preview.png)
+## Themes showcase
+
+For each theme, the full-size static preview is on top and the animated preview (light background; left column Working in Background, right column Busy) is below it.
+
+### Pixel Neko · pastel pixel cat
+
+![Pixel Neko preview](themes/pixel-neko/preview.png)
+
+![Pixel Neko animated preview (light background)](themes/pixel-neko/preview-anim.gif)
+
+### Noir Neko · high-contrast black & white cat
+
+![Noir Neko preview](themes/noir-neko/preview.png)
+
+![Noir Neko animated preview (light background)](themes/noir-neko/preview-anim.gif)
 
 ## Themes
 
-| Theme | Style | Scheme name | Installer | Full preview |
-| --- | --- | --- | --- | --- |
-| **Pixel Neko** | Pastel pink / cream white, soft and cute | `Pixel Neko` | `themes/pixel-neko/install.bat` | [preview.png](themes/pixel-neko/preview.png) · [animated](themes/pixel-neko/preview-anim.gif) |
-| **Noir Neko** | High-contrast black & white with amber accents, crisp | `Noir Neko` | `themes/noir-neko/install.bat` | [preview.png](themes/noir-neko/preview.png) · [animated](themes/noir-neko/preview-anim.gif) |
+| Theme | Style | Scheme name | Installer |
+| --- | --- | --- | --- |
+| **Pixel Neko** | Pastel pink / cream white, soft and cute | `Pixel Neko` | `themes/pixel-neko/install.bat` |
+| **Noir Neko** | High-contrast black & white with amber accents, crisp | `Noir Neko` | `themes/noir-neko/install.bat` |
 
 Both themes share the same roles, sizes and animation format:
 
@@ -22,18 +36,6 @@ Both themes share the same roles, sizes and animation format:
 - 5 native sizes for static cursors: 32 / 48 / 64 / 96 / 128 px, crisp on high-DPI displays.
 - 2 animated cursors: Working in Background (arrow + spinner) and Busy (ring + cat face), 8 frames each, at 4 native sizes 32 / 48 / 64 / 96 px.
 - No third-party artwork: all pixel art is original.
-
-## Animation previews
-
-Both GIFs show a light background on the top row and a dark background on the bottom row; the left column is Working in Background and the right column is Busy.
-
-**Pixel Neko**
-
-![Pixel Neko animated preview](themes/pixel-neko/preview-anim.gif)
-
-**Noir Neko**
-
-![Noir Neko animated preview](themes/noir-neko/preview-anim.gif)
 
 ## Quick start
 

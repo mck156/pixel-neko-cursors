@@ -17,7 +17,7 @@
 - 新主题 **Noir Neko · 高对比像素猫**（`themes/noir-neko/`）：原创黑白高对比画风，白色填充 + 黑色描边 + 琥珀黄点睛，配以青/灰动画点缀；同为 17 个指针角色、静态 5 档尺寸、2 个 8 帧动画；新增 `source/make_noir_theme.py`、`source/make_noir_preview.py` 与 `themes/noir-neko/preview.png` / `preview-anim.gif`。
 - 仓库重构为多主题结构：各主题位于 `themes/<id>/`（含 `theme.json`、入口 `.bat`、`cursors/`、预览与说明）；共享脚本改为 `scripts/install.ps1 -Theme <id> | -ThemeDir <目录>` 支持安装/切换主题，`uninstall.ps1` 清理本系列全部主题并还原，`status.ps1` 自动识别当前生效主题。原始备份位置统一为 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`，并自动迁移旧版 `%LOCALAPPDATA%\PixelNeko\backup\cursors-original.reg`（保留原备份内容）。
 - 工具链适配多主题：`verify.py --theme <id>`、`make_theme.py` / `make_preview.py` 输出改到 `themes/pixel-neko/`、CI 光标作业按主题矩阵校验、`test_installer.ps1` 依次安装两套主题并验证切换、重装、自检与卸载还原。README / 使用说明更新为双主题系列导航，并新增 `series-preview.png` 对比图。
-- README 与预览改版：删除“仓库结构”章节；把“重新生成与验证”更名为“开发与验证”并折叠为 `<details>`；两张主题静态海报移除底部分帧条（1440×1480），README 直接内嵌两张浅/深背景动画 GIF；`series-preview.png` 同步更新。
+- README 与预览改版：删除“仓库结构”章节；把“重新生成与验证”更名为“开发与验证”并折叠为 `<details>`；两张主题静态海报移除底部分帧条（1440×1480）；动图改为仅浅色背景（780×220，每主题一张，左列后台运行/右列忙）；README 改为“每个主题：完整大图 + 下方动图”，删除不再使用的 `series-preview.png`。
 
 ## v1.0.1 — 2026-12-29
 

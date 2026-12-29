@@ -112,29 +112,22 @@ def make_poster():
 
 def make_gif():
     cw, ch = 390, 220
-    W, H = cw * 2, ch * 2
-    bg_light, bg_dark = (247, 247, 250), (18, 18, 26)
+    W, H = cw * 2, ch
+    bg_light = (247, 247, 250)  # light background only
     f_title = font(FONT_B, 20)
     f_sub = font(FONT_M, 13)
-    f_tag = font(FONT, 13)
     cols = [("后台运行", "AppStarting · Working", nt.make_working()),
             ("忙", "Wait · Busy", nt.make_busy())]
     out_frames = []
     for k in range(8):
         im = Image.new("RGB", (W, H), bg_light)
         d = ImageDraw.Draw(im)
-        d.rectangle((0, ch, W, H), fill=bg_dark)
         for c, (cn, en, frames) in enumerate(cols):
-            for r in range(2):
-                dark = (r == 1)
-                ox, oy = c * cw, r * ch
-                col_main = (246, 246, 250) if dark else INK
-                col_sub = (160, 166, 182) if dark else INK_SOFT
-                big = frames[k].resize((128, 128), Image.Resampling.NEAREST)
-                im.paste(big, (ox + (cw - 128) // 2, oy + 14), big)
-                d.text((ox + cw // 2, oy + 166), cn, font=f_title, fill=col_main, anchor="mm")
-                d.text((ox + cw // 2, oy + 192), en, font=f_sub, fill=col_sub, anchor="mm")
-                d.text((ox + 14, oy + 12), "深色" if dark else "浅色", font=f_tag, fill=col_sub)
+            ox = c * cw
+            big = frames[k].resize((128, 128), Image.Resampling.NEAREST)
+            im.paste(big, (ox + (cw - 128) // 2, 14), big)
+            d.text((ox + cw // 2, 166), cn, font=f_title, fill=INK, anchor="mm")
+            d.text((ox + cw // 2, 192), en, font=f_sub, fill=INK_SOFT, anchor="mm")
         out_frames.append(im)
     out_frames[0].save(OUT / "preview-anim.gif", save_all=True, append_images=out_frames[1:],
                        duration=95, loop=0, optimize=True)
