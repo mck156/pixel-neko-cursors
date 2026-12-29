@@ -21,6 +21,7 @@
 - 安装入口与确认：根目录新增菜单式 `install.bat`（`scripts\install.ps1 -Menu`：`1` Pixel Neko / `2` Noir Neko / `0` 退出，标出当前生效项、非法输入自动重试）；`uninstall.bat` 增加 Y/N 确认（自动化可用 `-Yes` 跳过）；根目录统一为 `install.bat` / `uninstall.bat` / `status.bat`，删除各主题文件夹里的 `.bat`；主题 `theme.json` 增加 `order` / `description` 字段。
 - 简化安装命令：根目录 `install.bat` 转发参数，`.\install.bat 2` 直接切换到 Noir Neko、`.\install.bat 1` 切回 Pixel Neko，也接受 `noir-neko` / `pixel-neko` 或 `noir` / `pixel` 别名；无参数仍显示菜单。自定义配色命令简化为 `.\install.bat 1 -CursorsDir .\my-sky`；长 PowerShell 调用只保留给开发 / 自动化。
 - 效果图重做：每主题改为简洁的主视觉动图（1280×640，浅色背景：大标题 + 英文 tagline + 吉祥物 + 5 个代表光标 + 单个动效；Pixel Neko 动「后台运行」，Noir Neko 动「忙」）；新增浅色底的 `roles.png`（17 个角色、中文标签、长标签换行）作为全部角色一览；移除旧的双色 17 格大海报与独立动画区，README 直接并排两张主视觉动图并链接 `roles.png`。
+- README 文案精简：去掉编排/展示说明与重复的规格叙述，只保留主题介绍、安装与切换、注意事项、角色对照、自定义配色、开发验证与许可等对了解和使用项目有帮助的内容。
 
 ## v1.0.1 — 2026-12-29
 

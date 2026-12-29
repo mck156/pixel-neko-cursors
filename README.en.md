@@ -5,56 +5,61 @@
 
 [简体中文](README.md) | **English**
 
-Two original pixel-art cat cursor themes for Windows, sharing one installer, health check and original-cursor backup, so you can switch between them at any time. Each theme has 17 cursor roles (15 static + 2 animated, 8 frames each), hand-drawn on a 16×16 pixel grid and exported as multi-size `.cur` / `.ani` files.
-
-## Themes showcase
-
-Both themes are shown side by side; each hero image is animated on a light background: **Pixel Neko** animates “Working in Background”, **Noir Neko** animates “Busy”.
-
-<p align="center">
-  <img src="themes/pixel-neko/preview-anim.gif" width="49%" alt="Pixel Neko showcase animation" />
-  <img src="themes/noir-neko/preview-anim.gif" width="49%" alt="Noir Neko showcase animation" />
-</p>
-
-<p align="center">
-  <a href="themes/pixel-neko/roles.png">Pixel Neko · all 17 cursor roles</a> &nbsp;·&nbsp;
-  <a href="themes/noir-neko/roles.png">Noir Neko · all 17 cursor roles</a>
-</p>
+Two original pixel-art cat cursor themes for Windows. Each covers all 17 cursor roles in Windows 11's Mouse Properties (including Pin and Person), embeds five sizes for static cursors (32 / 48 / 64 / 96 / 128 px), and includes two 8-frame animations (Working in Background and Busy). All pixel art is original.
 
 ## Themes
 
-| Theme | Style | Scheme name | Menu number |
+| Theme | Style | Scheme name | Menu |
 | --- | --- | --- | --- |
-| **Pixel Neko** | Pastel pink / cream white, soft and cute | `Pixel Neko` | `1` |
-| **Noir Neko** | High-contrast black & white with amber accents, crisp | `Noir Neko` | `2` |
+| **Pixel Neko** | Pastel pink / cream white, soft and cute | `Pixel Neko` | 1 |
+| **Noir Neko** | High-contrast black & white with amber accents, crisp | `Noir Neko` | 2 |
 
-Both themes share the same roles, sizes and animation format:
+<p align="center">
+  <img src="themes/pixel-neko/preview-anim.gif" width="49%" alt="Pixel Neko" />
+  <img src="themes/noir-neko/preview-anim.gif" width="49%" alt="Noir Neko" />
+</p>
 
-- 17 cursor roles covering every slot in Windows 11's Mouse Properties → Pointers (including the newer Pin and Person roles).
-- 5 native sizes for static cursors: 32 / 48 / 64 / 96 / 128 px, crisp on high-DPI displays.
-- 2 animated cursors: Working in Background (arrow + spinner) and Busy (ring + cat face), 8 frames each, at 4 native sizes 32 / 48 / 64 / 96 px.
-- No third-party artwork: all pixel art is original.
+All cursor roles: [Pixel Neko](themes/pixel-neko/roles.png) · [Noir Neko](themes/noir-neko/roles.png)
 
-## Quick start
+## Install & switch
 
-1. Double-click **`install.bat`** in the repository root.
-2. Enter a menu number: **`1`** = Pixel Neko (pastel pixel cat), **`2`** = Noir Neko (high-contrast black & white cat), **`0`** = exit. The currently active theme is marked; invalid input is re-prompted.
-3. On first install your current cursors are backed up to `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`; choosing the other theme later only switches themes and **never overwrites** that original backup.
-4. To uninstall and restore the cursors from before the first install, double-click **`uninstall.bat`** in the repository root and confirm with **Y** (N or Enter cancels). It restores your original cursors and removes all themes and scheme registrations of this series.
-5. To see which theme is active or whether Windows reset it, double-click **`status.bat`** in the repository root.
+Double-click **`install.bat`** in the repository root and choose from the menu:
 
-> All launchers live in the repository root; theme folders only hold resources (`theme.json`, `cursors/`, previews and `使用说明.txt`), no `.bat` files. The PowerShell scripts in `scripts/` are called by the root `.bat` files; you do not need to run them directly. Even if Windows hides file extensions, look for the three `.bat` files in the root.
-> Older versions (v1.0.1 and earlier development builds) kept the backup at `%LOCALAPPDATA%\PixelNeko\backup\cursors-original.reg`; the new installer migrates it automatically to `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg` without losing the original backup.
->
-> From a terminal you can also skip the menu by passing the number: `.\install.bat 1` (Pixel Neko) or `.\install.bat 2` (Noir Neko); theme IDs such as `.\install.bat noir-neko` are accepted too. `.\install.bat` with no argument still shows the menu, and `uninstall.bat` / `status.bat` work the same way from the repository root.
+- `1` Pixel Neko
+- `2` Noir Neko
+- `0` Exit
 
-> **Version note** — The [Latest Release](https://github.com/mck156/pixel-neko-cursors/releases) is still **v1.0.1** (an old single-theme snapshot with `install.bat` at the repository root, no `themes/`, no Noir Neko and no `status.bat`). `main` is preparing the next version (multi-theme layout, Noir Neko and all previously unreleased changes) and has not been released yet. Use `Code → Download ZIP` for the latest state.
+The active theme is marked in the menu. To switch, run `install.bat` again and pick the other theme; no uninstall is needed. From a terminal you can skip the menu:
+
+```powershell
+.\install.bat 1          # Pixel Neko
+.\install.bat 2          # Noir Neko
+.\install.bat noir-neko  # theme IDs and aliases (pixel / noir) also work
+```
+
+- **Download**: use `Code → Download ZIP` on the repository page or `git clone`. The v1.0.1 Release is an older single-theme snapshot without Noir Neko or the multi-theme installer.
+- **Backup**: the first install saves your current cursors to `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`; switching themes never overwrites it. A backup saved by older versions under `%LOCALAPPDATA%\PixelNeko` is migrated automatically.
+- **Uninstall**: double-click `uninstall.bat` in the repository root and confirm with `Y` (`N` or Enter cancels). It restores the cursors from before the first install and removes both themes' files and scheme registrations.
+- **Status**: double-click `status.bat` in the repository root to see the active theme and whether cursor files and the original backup are intact.
+
+If Windows shows "Windows protected your PC", click "More info → Run anyway", or open PowerShell in the extracted folder and run `Get-ChildItem -Recurse | Unblock-File`.
+
+## Notes
+
+- Tested on Windows 11 24H2 (build 26100); **Windows 10 is untested** (the 17-slot scheme and Pin / Person roles are Windows 11 features).
+- **"Pointer color / size" in Windows 11 Settings only restyle built-in cursors**: changing them resets a custom scheme to the default cursors; run `install.bat` again and choose the active theme to restore it. Static cursors embed five native sizes so Windows can pick the right one for your display scaling.
+- **Windows light/dark mode does not switch mouse cursors.** Both themes use dark outlines with bright fills, so they stay readable on light and dark backgrounds.
+- The themes install to `%LOCALAPPDATA%\Microsoft\Windows\Cursors\PixelNeko\` and `...\NoirNeko\`, and each appears in the Scheme dropdown under Control Panel → Mouse → Pointers.
+
+## Manual install
+
+If you prefer not to run scripts: open `themes/<theme>`, copy its `cursors` folder to a permanent location, then use Control Panel → Mouse → Pointers to "Browse" to the matching file for each role (see the table below) and click "Apply".
 
 ## Cursor roles
 
 Both themes use the same roles and file names:
 
-| Chinese name | Role | File | Type |
+| 中文名 | Role | 文件 | 类型 |
 | --- | --- | --- | --- |
 | 正常选择 | Arrow | neko_arrow.cur | Static |
 | 帮助选择 | Help | neko_help.cur | Static |
@@ -74,21 +79,9 @@ Both themes use the same roles and file names:
 | 位置选择 | Pin | neko_pin.cur | Static |
 | 个人选择 | Person | neko_person.cur | Static |
 
-## Notes
-
-- **Tested on** Windows 11 24H2 (build 26100; reported as Windows 10 IoT Enterprise LTSC 2024). **Windows 10 is untested**: the scripts only write per-user registry values and use standard `.cur` / `.ani` files, so it should work in theory, but the 17-slot scheme and Pin / Person roles are Windows 11 features. Feedback from Windows 10 is welcome.
-- **The "Pointer color / size" options in Windows 11 Settings only restyle built-in cursors.** Changing size or color under Settings → Accessibility → Mouse pointer and touch resets a custom scheme to the default cursors; run `install.bat` in the repository root again and choose the active theme to restore it. Static files embed 32 / 48 / 64 / 96 / 128 px variants so Windows picks the right one for your display scaling.
-- **Switching themes**: run `install.bat` in the repository root and choose the other theme. The themes install to `%LOCALAPPDATA%\Microsoft\Windows\Cursors\PixelNeko\` and `...\NoirNeko\` respectively and register their own scheme names in the Mouse Properties dropdown; uninstall cleans up both.
-- Animation frames are 32 / 48 / 64 / 96 px (Windows `.ani` frames accept at most 4 cursor sizes; 128 px is scaled by Windows when needed).
-- If Windows shows "Windows protected your PC" because the files were downloaded from a browser or chat app, click "More info → Run anyway", or open PowerShell in the extracted folder and run `Get-ChildItem -Recurse | Unblock-File`.
-
-## Manual install
-
-If you prefer not to run scripts: enter a theme folder, copy its `cursors` folder to a permanent location, open **Control Panel → Mouse → Pointers**, select each role under "Customize" → "Browse" using the table above, and click "Apply". After running the installer once, `Pixel Neko` / `Noir Neko` also appear in the Scheme dropdown (reopen the dialog to see them).
-
 ## Custom colorway
 
-Custom accent colors are currently provided by `source\make_theme.py` (Pixel Neko's art): the default theme pink is `#FF7EB6`; pass any `#RRGGBB` (3-digit shorthand works) or a preset name `pink` / `sky` / `mint` / `lemon` / `lavender`. The generated variant can be installed as the Pixel Neko scheme:
+Custom accent colors are currently available for Pixel Neko's art via `source\make_theme.py`: the default theme pink is `#FF7EB6`; `--accent` accepts any `#RRGGBB` (3-digit shorthand works) or a preset name `pink` / `sky` / `mint` / `lemon` / `lavender`.
 
 ```powershell
 python source\make_theme.py --accent sky --out my-sky
@@ -96,35 +89,28 @@ python source\verify.py --dir .\my-sky
 .\install.bat 1 -CursorsDir .\my-sky
 ```
 
-- `--out` is resolved against the repository root; omit it to overwrite `themes/pixel-neko/cursors` (the default pink theme).
-- `python source\verify.py --dir <dir>` validates the generated files; relative `-CursorsDir` paths resolve against the current working directory, and omitting it uses the `cursors/` folder in that theme folder.
-- To go back to the default: run `install.bat` in the repository root and choose `1`.
-- **Noir Neko** currently uses a fixed high-contrast palette (white fill + black outline + amber / cyan / grey accents) and does not take `--accent` yet.
+`--out` is resolved against the repository root; omit it to write into the default theme's `cursors/`. Run `.\install.bat 1` again to return to the default colors. Noir Neko uses a fixed high-contrast black & white palette.
 
 <details>
-<summary><strong>Development &amp; verification</strong> (expand to regenerate the cursors or change code)</summary>
+<summary><strong>Development &amp; verification</strong></summary>
 
-Requires Python 3 and Pillow (`pillow==12.3.0` is the tested version; preview generation additionally needs the Microsoft YaHei and Consolas fonts shipped with Windows).
+Requires Python 3 and Pillow 12.3.0 (preview generation additionally needs the Microsoft YaHei and Consolas fonts shipped with Windows).
 
 ```powershell
 python -m pip install "pillow==12.3.0"
-python source\make_theme.py         # Pixel Neko cursors -> themes\pixel-neko\cursors
-python source\make_noir_theme.py    # Noir Neko cursors -> themes\noir-neko\cursors
+python source\make_theme.py         # Pixel Neko cursors
+python source\make_noir_theme.py    # Noir Neko cursors
 python source\make_preview.py       # Pixel Neko hero / GIF / roles sheet
 python source\make_noir_preview.py  # Noir Neko hero / GIF / roles sheet
 python source\verify.py --theme pixel-neko
 python source\verify.py --theme noir-neko
-python source\package_release.py    # build dist\PixelNeko-Cursors.zip from git ls-files
+python source\package_release.py    # build dist\PixelNeko-Cursors.zip
 ```
 
-`scripts\test_installer.ps1` performs a real multi-theme smoke test in the current account: it installs every theme (checking the backup stays identical while switching), reinstalls with an explicit `-CursorsDir`, runs the status check, then uninstalls and restores everything (it temporarily changes cursors; run it only on a test machine or dedicated account). Both `verify.py` and the smoke test plug into any CI; the bundled workflow validates both themes on `windows-latest` for every push / PR (pure documentation commits are skipped).
+`scripts\test_installer.ps1` runs a real multi-theme smoke test in the current account (install, switch, reinstall, status check, uninstall and restore); it temporarily changes cursors, so run it only on a test machine or dedicated account. Both `verify.py` and the smoke test can be used in CI; the bundled workflow validates both themes on push / PR (documentation-only commits are skipped).
 
 </details>
 
-## Changelog & License
+## License
 
-See [CHANGELOG.md](CHANGELOG.md). Latest Release is v1.0.1; all changes since then (Scheme Source fix, custom colorways, status check, CI, script reorganization, and the new multi-theme layout with Noir Neko) are listed under Unreleased.
-
-This project (scripts, pixel art, cursor files and documentation) is licensed under the [MIT License](LICENSE.txt).
-
-If you like this series, a Star ⭐ is welcome; Issues and PRs for artwork, new themes or compatibility fixes are welcome too.
+Scripts, pixel art, cursor files and documentation are licensed under the [MIT License](LICENSE.txt). See [CHANGELOG.md](CHANGELOG.md) for the change history and [Releases](https://github.com/mck156/pixel-neko-cursors/releases) for published versions.

@@ -5,50 +5,55 @@
 
 **简体中文** | [English](README.en.md)
 
-两套原创的像素猫 Windows 鼠标指针主题，共用同一套安装器、状态自检与原始备份，可以随时来回切换。每套都包含 17 个指针角色（15 个静态 + 2 个 8 帧动画），全部用 16×16 像素网格手绘重制，导出自带多尺寸的 `.cur` / `.ani` 文件。
+两套原创的像素猫 Windows 鼠标指针主题。每套覆盖 Windows 11 鼠标属性的全部 17 个角色（含「位置选择」「个人选择」），静态光标内嵌 32/48/64/96/128 五档尺寸，后台运行与忙两个动画各 8 帧；所有像素画均为原创。
 
-## 主题展示
+## 主题
 
-两套主题并排成两列，主视觉直接带浅色背景动图：**Pixel Neko** 里动起来的是「后台运行」，**Noir Neko** 里是「忙」。
-
-<p align="center">
-  <img src="themes/pixel-neko/preview-anim.gif" width="49%" alt="Pixel Neko 主题展示动图" />
-  <img src="themes/noir-neko/preview-anim.gif" width="49%" alt="Noir Neko 主题展示动图" />
-</p>
-
-<p align="center">
-  <a href="themes/pixel-neko/roles.png">Pixel Neko · 全部 17 个指针角色</a> &nbsp;·&nbsp;
-  <a href="themes/noir-neko/roles.png">Noir Neko · 全部 17 个指针角色</a>
-</p>
-
-## 主题一览
-
-| 主题 | 风格 | 方案名 | 菜单编号 |
+| 主题 | 风格 | 方案名 | 安装菜单 |
 | --- | --- | --- | --- |
-| **Pixel Neko** | 粉彩粉 / 奶油白，圆润可爱 | `Pixel Neko` | `1` |
-| **Noir Neko** | 黑白高对比 + 琥珀黄点睛，锐利干净 | `Noir Neko` | `2` |
+| **Pixel Neko** | 粉彩粉 / 奶油白，圆润可爱 | `Pixel Neko` | 1 |
+| **Noir Neko** | 黑白高对比 + 琥珀黄点睛，锐利干净 | `Noir Neko` | 2 |
 
-两套主题的角色、尺寸档位与动画规格一致：
+<p align="center">
+  <img src="themes/pixel-neko/preview-anim.gif" width="49%" alt="Pixel Neko" />
+  <img src="themes/noir-neko/preview-anim.gif" width="49%" alt="Noir Neko" />
+</p>
 
-- 17 个指针角色，覆盖 Windows 11「鼠标属性 → 指针」的全部槽位（含较新的「位置选择 Pin」「个人选择 Person」）。
-- 静态光标 5 档内嵌尺寸：32 / 48 / 64 / 96 / 128 px，高 DPI 下照样清晰。
-- 2 个动画光标：后台运行（箭头 + 旋转点）与忙（旋转环 + 中心猫脸），各 8 帧，动画帧 4 档尺寸 32 / 48 / 64 / 96 px。
-- 零第三方素材：所有像素画均为原创。
+全部角色一览：[Pixel Neko](themes/pixel-neko/roles.png) · [Noir Neko](themes/noir-neko/roles.png)
 
-## 快速开始
+## 安装与切换
 
-1. 在仓库根目录双击 **`install.bat`**。
-2. 按菜单输入编号：**`1`** = Pixel Neko（粉彩像素猫），**`2`** = Noir Neko（黑白高对比像素猫），**`0`** = 退出。菜单会标出当前生效的主题；输入无效会提示重新输入。
-3. 首次安装会把当前指针设置备份到 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`；之后再选另一套只是切换，**不会覆盖**这份原始备份。
-4. 想卸载并还原首次安装前的指针：双击根目录的 **`uninstall.bat`**，输入 **Y** 确认（N 或回车取消）。它会还原原始指针，并清理本系列所有主题的文件与方案注册。
-5. 想确认当前生效的是哪套主题、是否被系统重置：双击根目录的 **`status.bat`**。
+双击仓库根目录的 **`install.bat`**，按菜单选择：
 
-> 入口都在根目录；各主题文件夹只保存资源（`theme.json`、`cursors/`、预览图和 `使用说明.txt`），不再放 `.bat`。`scripts/` 里的 PowerShell 脚本由根目录的 `.bat` 自动调用，不需要手动运行；如果系统隐藏扩展名，认准根目录的三个 `.bat` 文件即可。
-> 旧版（v1.0.1 及之前的开发版）把备份放在 `%LOCALAPPDATA%\PixelNeko\backup\cursors-original.reg`；新安装器会自动把它迁移到 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`，不会丢失原始备份。
->
-> 终端里也可以跳过菜单直接带编号：`.\install.bat 1`（Pixel Neko）、`.\install.bat 2`（Noir Neko）；主题 ID 如 `.\install.bat noir-neko` 也认。不带参数的 `.\install.bat` 仍显示菜单；`uninstall.bat` 与 `status.bat` 同样在根目录直接运行。
+- `1` Pixel Neko
+- `2` Noir Neko
+- `0` 退出
 
-> **版本提示** — [Latest Release](https://github.com/mck156/pixel-neko-cursors/releases) 仍是 **v1.0.1**（旧的单主题稳定快照：根目录直接是 `install.bat`，没有 `themes/`、Noir Neko 与 `status.bat`）。`main` 正在准备下一版（多主题结构、Noir Neko 以及此前所有未发布改动），尚未发版。想用最新内容请用 `Code → Download ZIP`。
+当前生效的主题会在菜单中标出。装过一套后再运行 `install.bat` 选另一套即可切换，不需要先卸载。终端里也可以跳过菜单：
+
+```powershell
+.\install.bat 1          # Pixel Neko
+.\install.bat 2          # Noir Neko
+.\install.bat noir-neko  # 也接受主题 ID 或别名（pixel / noir）
+```
+
+- **下载**：在仓库页面点 `Code → Download ZIP` 或 `git clone`。Releases 里的 v1.0.1 是较早的单主题版本，不包含 Noir Neko 与多主题安装器。
+- **备份**：首次安装会把当前指针设置保存到 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`；之后切换主题不会覆盖它。旧版本保存在 `%LOCALAPPDATA%\PixelNeko` 下的备份会自动迁移。
+- **卸载**：双击根目录的 `uninstall.bat`，按提示输入 `Y` 确认（`N` 或回车取消）。会还原首次安装前的指针，并清理两套主题的文件与方案注册。
+- **状态**：双击根目录的 `status.bat`，查看当前生效的主题，以及光标文件、原始备份是否完整。
+
+如果 Windows 弹出“已保护你的电脑”，点“更多信息 → 仍要运行”，或在解压目录打开 PowerShell 执行 `Get-ChildItem -Recurse | Unblock-File`。
+
+## 注意事项
+
+- 在 Windows 11 24H2（build 26100）上实测；**Windows 10 未测试**（17 槽位方案以及位置选择 / 个人选择角色属于 Windows 11）。
+- **Windows 11 设置里的“指针颜色 / 大小”只作用于系统自带光标**：调整大小或颜色会把自定义方案重置为默认光标，此时重新运行 `install.bat` 并选择当前主题即可恢复。静态光标自带五档尺寸，会随显示缩放自动选用合适的一档。
+- **Windows 的浅色 / 深色模式不会切换鼠标指针。** 两套主题都采用深色描边 + 亮色主体，在白底和深底上都能看清。
+- 两套主题分别安装到 `%LOCALAPPDATA%\Microsoft\Windows\Cursors\PixelNeko\` 与 `...\NoirNeko\`，也各自出现在 控制面板 → 鼠标 → 指针 的“方案”下拉框中。
+
+## 手动安装
+
+不想运行脚本时：进入 `themes/<主题>`，把 `cursors` 文件夹复制到固定位置，在 控制面板 → 鼠标 → 指针 里逐个角色点“浏览”选择对应文件（见下表），最后点“应用”。
 
 ## 指针角色
 
@@ -74,21 +79,9 @@
 | 位置选择 | Pin | neko_pin.cur | 静态 |
 | 个人选择 | Person | neko_person.cur | 静态 |
 
-## 注意事项
-
-- **测试环境**：Windows 11 24H2（build 26100；系统版本标识为 Windows 10 IoT Enterprise LTSC 2024）。**Windows 10 未实测**：脚本只写当前用户注册表并使用标准 `.cur` / `.ani`，理论上可用，但 17 槽位方案与 `Pin` / `Person` 角色属于 Windows 11，欢迎反馈。
-- **Windows 11 设置里的“指针颜色 / 大小”只作用于系统自带光标。** 在“设置 → 辅助功能 → 鼠标指针和触控”里调整大小或颜色后，系统会把方案重置成默认光标；此时**再运行一次根目录的 `install.bat` 并选择当前主题**即可恢复。静态文件自带 32/48/64/96/128 五档，会按显示缩放自动选合适的一档。
-- **切换主题**：再运行根目录的 `install.bat`，按菜单选择另一套。两套主题分别安装到 `%LOCALAPPDATA%\Microsoft\Windows\Cursors\PixelNeko\` 与 `...\NoirNeko\`，并在鼠标属性的“方案”下拉框里各自注册；卸载时会一并清理。
-- 动画帧尺寸为 32/48/64/96（Windows 的 `.ani` 每帧最多接受 4 个光标尺寸；128 需要时由系统放大）。
-- 如果文件是从浏览器 / 聊天软件下载的，Windows 可能弹出“已保护你的电脑”：点“更多信息 → 仍要运行”，或在解压后的文件夹里打开 PowerShell 执行 `Get-ChildItem -Recurse | Unblock-File`。
-
-## 手动安装
-
-如果不想运行脚本：进入主题文件夹，把它的 `cursors` 文件夹复制到一个固定位置，打开 **控制面板 → 鼠标 → 指针**，在“自定义”列表里逐个选择角色 → “浏览”并选用上表对应文件，最后点“应用”。运行过安装脚本后，鼠标属性的“方案”下拉框里还会出现 `Pixel Neko` / `Noir Neko` 可直接选择（重新打开对话框即可看到）。
-
 ## 自定义配色
 
-目前自定义主色由 `source\make_theme.py`（Pixel Neko 的画风）支持：默认主题粉 `#FF7EB6`，可用任意 `#RRGGBB`（支持 3 位简写）或预设名 `pink` / `sky` / `mint` / `lemon` / `lavender`。生成的配色变体可用于 Pixel Neko 方案：
+目前自定义主色由 `source\make_theme.py`（Pixel Neko 画风）支持：默认主题粉 `#FF7EB6`，`--accent` 接受任意 `#RRGGBB`（支持 3 位简写）或预设名 `pink` / `sky` / `mint` / `lemon` / `lavender`。
 
 ```powershell
 python source\make_theme.py --accent sky --out my-sky
@@ -96,35 +89,28 @@ python source\verify.py --dir .\my-sky
 .\install.bat 1 -CursorsDir .\my-sky
 ```
 
-- `--out` 相对路径按仓库根目录解析；不传则写入 `themes/pixel-neko/cursors`（默认粉主题）。
-- `python source\verify.py --dir <目录>` 校验生成的光标文件；`-CursorsDir` 的相对路径基于当前工作目录，不传时使用该主题文件夹里的 `cursors/`。
-- 想恢复默认：再运行一次根目录的 `install.bat`，选择 `1` 即可。
-- **Noir Neko** 目前是固定的黑白高对比配色（白填充 + 黑描边 + 琥珀 / 青 / 灰点缀），暂不参与 `--accent` 自定义。
+`--out` 相对仓库根目录解析；不传则写入默认主题的 `cursors/`。恢复默认配色时再运行 `.\install.bat 1` 即可。Noir Neko 使用固定的黑白高对比配色。
 
 <details>
-<summary><strong>开发与验证</strong>（想重新生成光标或改代码时点开）</summary>
+<summary><strong>开发与验证</strong></summary>
 
-需要 Python 3 和 Pillow（已验证版本 `pillow==12.3.0`；预览图另需 Windows 自带的微软雅黑与 Consolas 字体）。
+需要 Python 3 和 Pillow 12.3.0（重新生成预览图另需 Windows 自带的微软雅黑与 Consolas 字体）。
 
 ```powershell
 python -m pip install "pillow==12.3.0"
-python source\make_theme.py         # Pixel Neko 光标 -> themes\pixel-neko\cursors
-python source\make_noir_theme.py    # Noir Neko 光标 -> themes\noir-neko\cursors
+python source\make_theme.py         # Pixel Neko 光标
+python source\make_noir_theme.py    # Noir Neko 光标
 python source\make_preview.py       # Pixel Neko 主视觉 / 动图 / 角色一览
 python source\make_noir_preview.py  # Noir Neko 主视觉 / 动图 / 角色一览
 python source\verify.py --theme pixel-neko
 python source\verify.py --theme noir-neko
-python source\package_release.py    # 按 git ls-files 生成 dist\PixelNeko-Cursors.zip
+python source\package_release.py    # 生成 dist\PixelNeko-Cursors.zip
 ```
 
-`scripts\test_installer.ps1` 会在当前账户里真实执行多主题冒烟测试：安装每套主题（验证切换时备份不变）、带 `-CursorsDir` 重装、状态自检，最后卸载并逐项还原（会临时改指针，建议只在测试机或专用账户上跑）。`verify.py` 与冒烟测试都可接入任意 CI；仓库自带工作流会在 push / PR 时于 `windows-latest` 上分别校验两套主题（纯文档提交会被忽略）。
+`scripts\test_installer.ps1` 会在当前账户里真实执行多主题冒烟测试（安装、切换、重装、状态自检、卸载还原）；它会临时修改指针，建议只在测试机或专用账户上运行。`verify.py` 与冒烟测试都可用于 CI；仓库自带的工作流在 push / PR 时校验两套主题（纯文档提交除外）。
 
 </details>
 
-## 更新记录与许可
+## 许可
 
-见 [CHANGELOG.md](CHANGELOG.md)。Latest Release 为 v1.0.1；之后的所有改动（Scheme Source 修复、自定义配色、状态自检、CI、脚本目录整理，以及本次多主题结构与 Noir Neko）都在 Unreleased 部分。
-
-本项目（脚本、像素画、光标文件与文档）采用 [MIT License](LICENSE.txt)。
-
-如果喜欢这个系列，欢迎 Star ⭐；也欢迎提交 Issue 或 PR 来改进像素画、增加新主题或修复兼容性问题。
+脚本、像素画、光标文件与文档采用 [MIT License](LICENSE.txt)。更新记录见 [CHANGELOG.md](CHANGELOG.md)，已发布版本见 [Releases](https://github.com/mck156/pixel-neko-cursors/releases)。
