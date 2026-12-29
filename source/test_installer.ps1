@@ -97,3 +97,6 @@ $statusOut2 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Pa
 Assert-True ($LASTEXITCODE -eq 2) "status.ps1 should exit 2 after uninstall -> $statusOut2"
 
 Write-Host 'INSTALLER SMOKE TEST PASSED'
+# GitHub Actions' PowerShell wrapper appends `exit $LASTEXITCODE`; the intentional
+# status.ps1 check above returned 2 (not installed), so reset the process exit code.
+exit 0
