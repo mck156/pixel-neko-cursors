@@ -12,6 +12,7 @@
 - 新功能：**状态自检** `status.ps1` / `status.bat` —— 检查光标文件完整性、方案名与 `Scheme Source`、17 个角色是否仍指向主题、原始备份是否存在；退出码 `0` 正常 / `1` 需要重新应用 / `2` 未安装 / `3` 文件缺失。安装器冒烟测试在安装后断言退出码 0、卸载后断言退出码 2。
 - 增强：`make_theme.py --accent` 也支持预设名 `pink` / `sky` / `mint` / `lemon` / `lavender`，与对应 `#RRGGBB` 的生成结果逐字节一致。
 - 整理脚本与上手体验：PowerShell 脚本统一移入 `scripts/`（`install.ps1` / `uninstall.ps1` / `status.ps1` / `test_installer.ps1`），根目录只保留三个 `.bat` 入口；新增根目录 `使用说明.txt` 与 README 顶部“快速开始”速查表，避免扩展名隐藏时不知道双击哪个文件。
+- README 修订：新增 Latest Release（v1.0.1）与 `main` 未发布改动的版本提示；Windows 10 明确标为未实测并同步修正平台徽章；把“自定义配色”提升为独立章节并补充英文摘要；固定 `pillow==12.3.0`；Releases 改为绝对链接；注明 `Unblock-File` 需在解压目录执行、纯文档提交不会触发 CI。
 
 ## v1.0.1 — 2026-12-29
 
