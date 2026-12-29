@@ -94,7 +94,7 @@ python source\verify.py            # 校验结构、尺寸、热点并用 Window
 python source\package_release.py   # 按 git ls-files 生成 dist\PixelNeko-Cursors.zip
 ```
 
-`source\test_installer.ps1` 会在当前账户里真实执行“安装 → 重装 → 卸载”并逐项断言（会临时改指针，建议只在测试机或专用账户上跑）。`python source\verify.py` 与 `source\test_installer.ps1` 都可以直接接入任意 CI。
+`source\test_installer.ps1` 会在当前账户里真实执行“安装 → 重装 → 卸载”并逐项断言（会临时改指针，建议只在测试机或专用账户上跑）。`python source\verify.py` 与 `source\test_installer.ps1` 都可以直接接入任意 CI。仓库自带 `.github/workflows/verify.yml`，在每次 push / PR 时于 `windows-latest` 上自动运行这些检查。
 
 ## 仓库结构 / Repository layout
 

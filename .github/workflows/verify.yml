@@ -1,0 +1,41 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cursors:
+    name: Cursor files & reproducible build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check pillow
+      - name: Regenerate cursors and check for drift
+        shell: pwsh
+        run: |
+          python source/make_theme.py
+          git diff --exit-code -- cursors
+      - name: Validate cursor files (structure, hotspots, WinAPI load)
+        shell: pwsh
+        run: python source/verify.py
+      - name: Build release zip
+        shell: pwsh
+        run: python source/package_release.py dist/PixelNeko-Cursors.zip
+
+  installer:
+    name: Installer smoke test (install, reinstall, uninstall)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run installer smoke test
+        shell: powershell
+        run: ./source/test_installer.ps1
