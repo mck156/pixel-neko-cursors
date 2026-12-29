@@ -1,6 +1,6 @@
 ﻿<#
   Pixel Neko 像素猫指针主题 - 状态自检
-  用法: powershell -NoProfile -ExecutionPolicy Bypass -File .\status.ps1
+  用法: powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\status.ps1
   退出码: 0 正常; 1 需要重新应用/修复; 2 未安装; 3 光标文件缺失
 #>
 $ErrorActionPreference = 'Stop'

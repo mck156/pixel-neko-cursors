@@ -3,8 +3,8 @@
 # ASCII-only on purpose so Windows PowerShell 5.1 reads it without BOM concerns.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$installScript = Join-Path $root 'install.ps1'
-$uninstallScript = Join-Path $root 'uninstall.ps1'
+$installScript = Join-Path $PSScriptRoot 'install.ps1'
+$uninstallScript = Join-Path $PSScriptRoot 'uninstall.ps1'
 $roles = @('Arrow','Help','AppStarting','Wait','Crosshair','IBeam','NWPen','No','SizeNS','SizeWE','SizeNWSE','SizeNESW','SizeAll','UpArrow','Hand','Pin','Person')
 $dest = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Cursors\PixelNeko'
 $data = Join-Path $env:LOCALAPPDATA 'PixelNeko'
@@ -67,7 +67,7 @@ Assert-True ((Get-ChildItem -LiteralPath $dest -File | Measure-Object).Count -eq
 Assert-True (Test-Path -LiteralPath $backup -PathType Leaf) 'backup .reg exists'
 
 Write-Host '== status.ps1 (healthy)'
-$statusOut = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'status.ps1') 2>&1 | Out-String
+$statusOut = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'status.ps1') 2>&1 | Out-String
 Assert-True ($LASTEXITCODE -eq 0) "status.ps1 should exit 0 after install -> $statusOut"
 
 Write-Host '== install.ps1 again with explicit -CursorsDir (backup must not be overwritten)'
@@ -93,7 +93,7 @@ Assert-True (-not (Test-Path -LiteralPath $dest)) 'installed cursor folder remov
 Assert-True (-not (Test-Path -LiteralPath $data)) 'backup data folder removed'
 
 Write-Host '== status.ps1 (not installed)'
-$statusOut2 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'status.ps1') 2>&1 | Out-String
+$statusOut2 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'status.ps1') 2>&1 | Out-String
 Assert-True ($LASTEXITCODE -eq 2) "status.ps1 should exit 2 after uninstall -> $statusOut2"
 
 Write-Host 'INSTALLER SMOKE TEST PASSED'

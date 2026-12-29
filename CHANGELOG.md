@@ -11,6 +11,7 @@
 - 文案修正：README 与预览图把 Windows 11 中文界面里的“个人选择”误写为“人物选择”，已更正；安装器冒烟测试覆盖了 `-CursorsDir` 安装路径。
 - 新功能：**状态自检** `status.ps1` / `status.bat` —— 检查光标文件完整性、方案名与 `Scheme Source`、17 个角色是否仍指向主题、原始备份是否存在；退出码 `0` 正常 / `1` 需要重新应用 / `2` 未安装 / `3` 文件缺失。安装器冒烟测试在安装后断言退出码 0、卸载后断言退出码 2。
 - 增强：`make_theme.py --accent` 也支持预设名 `pink` / `sky` / `mint` / `lemon` / `lavender`，与对应 `#RRGGBB` 的生成结果逐字节一致。
+- 整理脚本与上手体验：PowerShell 脚本统一移入 `scripts/`（`install.ps1` / `uninstall.ps1` / `status.ps1` / `test_installer.ps1`），根目录只保留三个 `.bat` 入口；新增根目录 `使用说明.txt` 与 README 顶部“快速开始”速查表，避免扩展名隐藏时不知道双击哪个文件。
 
 ## v1.0.1 — 2026-12-29
 

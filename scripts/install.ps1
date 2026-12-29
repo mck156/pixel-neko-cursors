@@ -1,7 +1,7 @@
 ﻿<#
   Pixel Neko 像素猫指针主题 - 安装脚本（当前用户，无需管理员）
   双击 install.bat 即可；也可在 PowerShell 中运行：
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 [-CursorsDir <目录>]
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 [-CursorsDir <目录>]
 #>
 param(
   [string]$CursorsDir = ''
@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $ThemeName = 'Pixel Neko'
 if ([string]::IsNullOrWhiteSpace($CursorsDir)) {
-  $src = Join-Path $PSScriptRoot 'cursors'
+  $src = Join-Path (Split-Path -Parent $PSScriptRoot) 'cursors'
 } else {
   $src = $CursorsDir
   if (-not [System.IO.Path]::IsPathRooted($src)) { $src = Join-Path (Get-Location).Path $src }

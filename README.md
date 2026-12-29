@@ -7,6 +7,19 @@
 
 An original, cute pixel-art cat cursor theme for Windows. All 17 cursor roles are hand-drawn on a 16×16 pixel grid and exported as multi-size `.cur` / `.ani` files.
 
+## 快速开始 / Quick start
+
+| 想做什么 | 双击根目录里的这个文件 |
+| --- | --- |
+| 安装主题（首次安装会自动备份原指针） | **`install.bat`** |
+| 卸载并还原安装前的指针 | **`uninstall.bat`** |
+| 检查主题是否生效、是否被系统重置 | **`status.bat`** |
+
+> 根目录只需要点这三个 `.bat`；所有 `.ps1` 已收进 `scripts/` 文件夹，由 `.bat` 自动调用，**不需要直接运行**。
+> 解压后也可以先看根目录的 `使用说明.txt`。即使系统隐藏了文件扩展名，认准带 `.bat` 的三个文件即可。
+
+**English:** extract the archive and double-click `install.bat`; use `uninstall.bat` to restore your previous cursors and `status.bat` to check the current state. PowerShell scripts live in `scripts/` and are called by the `.bat` launchers.
+
 ![Pixel Neko 预览](preview.png)
 
 > 动态预览见 [preview-anim.gif](preview-anim.gif)（后台运行与忙两个动画光标）。
@@ -59,7 +72,7 @@ Get-ChildItem -Recurse | Unblock-File
 命令行安装 / install from a terminal:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
 ```
 
 ### 脚本做了什么 / What the installer does
@@ -69,7 +82,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 - 写入 `HKCU\Control Panel\Cursors` 下的 17 个角色路径，并在 `Schemes` 里注册方案名 **Pixel Neko**。重新打开 控制面板 → 鼠标 → 指针，“方案”下拉框会显示并选中 **Pixel Neko**。 / Writes the 17 role paths and registers the scheme name so Mouse Properties shows **Pixel Neko** as the selected scheme.
 - 调用 `SystemParametersInfo(SPI_SETCURSORS)` 让指针立即刷新。 / Reloads the system cursors immediately.
 
-卸载时 `uninstall.ps1` 会先清掉本主题写入的角色值，再导入备份（`reg import` 不会删除备份中不存在的值），然后重新加载指针并删除已安装的文件。 / The uninstaller removes the values written by this theme before importing the backup, reloads the cursors, and deletes installed files.
+卸载时 `scripts\uninstall.ps1` 会先清掉本主题写入的角色值，再导入备份（`reg import` 不会删除备份中不存在的值），然后重新加载指针并删除已安装的文件。 / The uninstaller removes the values written by this theme before importing the backup, reloads the cursors, and deletes installed files.
 
 ### 手动安装 / Manual install
 
@@ -77,7 +90,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 ### 状态自检 / Status check
 
-双击 **`status.bat`**（或运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\status.ps1`）会检查：
+双击 **`status.bat`**（或运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\status.ps1`）会检查：
 
 - 17 个光标文件是否完整
 - 注册表方案名与 `Scheme Source` 是否正确（是否为 **Pixel Neko**）
@@ -105,7 +118,7 @@ python source\verify.py            # 校验结构、尺寸、热点并用 Window
 python source\package_release.py   # 按 git ls-files 生成 dist\PixelNeko-Cursors.zip
 ```
 
-`source\test_installer.ps1` 会在当前账户里真实执行“安装 → 重装 → 卸载”并逐项断言（会临时改指针，建议只在测试机或专用账户上跑）。`python source\verify.py` 与 `source\test_installer.ps1` 都可以直接接入任意 CI。仓库自带 `.github/workflows/verify.yml`，在每次 push / PR 时于 `windows-latest` 上自动运行这些检查。
+`scripts\test_installer.ps1` 会在当前账户里真实执行“安装 → 重装 → 卸载”并逐项断言（会临时改指针，建议只在测试机或专用账户上跑）。`python source\verify.py` 与 `scripts\test_installer.ps1` 都可以直接接入任意 CI。仓库自带 `.github/workflows/verify.yml`，在每次 push / PR 时于 `windows-latest` 上自动运行这些检查。
 
 ### 自定义配色 / Custom colorway
 
@@ -114,37 +127,42 @@ python source\package_release.py   # 按 git ls-files 生成 dist\PixelNeko-Curs
 ```powershell
 python source\make_theme.py --accent "#58C4DD" --out my-sky
 python source\verify.py --dir .\my-sky
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -CursorsDir .\my-sky
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -CursorsDir .\my-sky
 ```
 
 - `--accent` 接受任意 `#RRGGBB`（也支持 3 位简写），或内置预设名 `pink` / `sky` / `mint` / `lemon` / `lavender`；脚本会自动派生高光色、鼻尖/禁用符号的深色以及动画渐变，不传则生成原始粉色主题。
-- `--out` 相对路径按仓库根目录解析；不传则写入仓库的 `cursors/`（默认主题）。生成到 `my-sky` 这类目录后，可用 `verify.py --dir` 校验，再用 `install.ps1 -CursorsDir` 安装（`-CursorsDir` 的相对路径基于当前工作目录）。`install.bat -CursorsDir .\my-sky` 同样可用（双击时等价于无参数）。
+- `--out` 相对路径按仓库根目录解析；不传则写入仓库的 `cursors/`（默认主题）。生成到 `my-sky` 这类目录后，可用 `verify.py --dir` 校验，再用 `scripts\install.ps1 -CursorsDir` 安装（`-CursorsDir` 的相对路径基于当前工作目录）。`install.bat -CursorsDir .\my-sky` 同样可用（双击时等价于无参数）。
 - 卸载、原指针备份、方案名与默认主题完全一致；想回到默认配色，直接再运行一次 `install.bat` 覆盖回默认 `cursors/` 即可。
 
 ## 仓库结构 / Repository layout
 
 ```
 .
-├─ install.bat / install.ps1      # 双击安装 / per-user installer
-├─ uninstall.bat / uninstall.ps1  # 双击卸载还原 / restore previous cursors
-├─ status.bat / status.ps1        # 状态自检 / health check
+├─ install.bat                    # 双击安装 / per-user installer
+├─ uninstall.bat                  # 双击卸载还原 / restore previous cursors
+├─ status.bat                     # 双击状态自检 / health check
+├─ 使用说明.txt                   # 纯文本快速上手 / plain-text quick start
 ├─ cursors/                       # 17 个 .cur / .ani 光标文件
 ├─ preview.png                    # 浅色 + 深色 + 动画帧预览
 ├─ preview-anim.gif               # 动图预览
 ├─ README.md
 ├─ CHANGELOG.md                   # 更新记录
 ├─ LICENSE.txt
-└─ source/
+├─ scripts/                       # 入口 .bat 调用的 PowerShell 脚本
+│  ├─ install.ps1
+│  ├─ uninstall.ps1
+│  ├─ status.ps1
+│  └─ test_installer.ps1          # 安装 / 重装 / 卸载冒烟测试
+└─ source/                        # Python 生成器与校验/打包工具
    ├─ make_theme.py               # 生成全部光标文件
    ├─ make_preview.py             # 生成预览图 / 动图
    ├─ verify.py                   # 校验结构、热点并可被 Windows 加载
-   ├─ package_release.py          # 按 git ls-files 打 Release 压缩包
-   └─ test_installer.ps1          # 安装 / 重装 / 卸载冒烟测试
+   └─ package_release.py          # 按 git ls-files 打 Release 压缩包
 ```
 
 ## 更新记录 / Changelog
 
-见 [CHANGELOG.md](CHANGELOG.md)。最新版本 v1.0.1 修复了光标热点偏移、即时刷新误报和 Release 压缩包不一致的问题。
+见 [CHANGELOG.md](CHANGELOG.md)。Latest Release 为 v1.0.1；之后的 Scheme Source 修复、自定义主色配色、`-CursorsDir`、状态自检、CI 优化与脚本目录整理都在 Unreleased 部分。
 
 ## 许可 / License
 
