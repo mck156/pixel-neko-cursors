@@ -66,14 +66,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 - 首次安装前把原指针设置导出备份到 `%LOCALAPPDATA%\PixelNeko\backup\cursors-original.reg`。 / Backs up your current cursors to a `.reg` file once.
 - 把 17 个光标文件复制到 `%LOCALAPPDATA%\Microsoft\Windows\Cursors\PixelNeko\`。 / Copies the cursor files to your local app data.
-- 写入 `HKCU\Control Panel\Cursors` 下的 17 个角色路径，并在 `Schemes` 里注册方案名 **Pixel Neko**。 / Writes the 17 role paths and registers the scheme name.
+- 写入 `HKCU\Control Panel\Cursors` 下的 17 个角色路径，并在 `Schemes` 里注册方案名 **Pixel Neko**。重新打开 控制面板 → 鼠标 → 指针，“方案”下拉框会显示并选中 **Pixel Neko**。 / Writes the 17 role paths and registers the scheme name so Mouse Properties shows **Pixel Neko** as the selected scheme.
 - 调用 `SystemParametersInfo(SPI_SETCURSORS)` 让指针立即刷新。 / Reloads the system cursors immediately.
 
 卸载时 `uninstall.ps1` 会先清掉本主题写入的角色值，再导入备份（`reg import` 不会删除备份中不存在的值），然后重新加载指针并删除已安装的文件。 / The uninstaller removes the values written by this theme before importing the backup, reloads the cursors, and deletes installed files.
 
 ### 手动安装 / Manual install
 
-如果不想运行脚本：把 `cursors` 文件夹复制到一个固定位置，打开 **控制面板 → 鼠标 → 指针**，在“自定义”列表里逐个选择角色 → “浏览”并选用上表对应文件，最后点“应用”。也可以直接在“方案”下拉框里选择 **Pixel Neko**（可能需要重新打开对话框才能看到）。建议勾选“启用指针阴影”。
+如果不想运行脚本：把 `cursors` 文件夹复制到一个固定位置，打开 **控制面板 → 鼠标 → 指针**，在“自定义”列表里逐个选择角色 → “浏览”并选用上表对应文件，最后点“应用”。如果之前运行过安装脚本，“方案”下拉框里还会有 **Pixel Neko** 可直接选择（重新打开对话框即可看到）。建议勾选“启用指针阴影”。
 
 ## 注意事项 / Notes
 

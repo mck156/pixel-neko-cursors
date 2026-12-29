@@ -78,7 +78,8 @@ try {
     $key.SetValue($role, $full, [Microsoft.Win32.RegistryValueKind]::String)
     $paths.Add($full)
   }
-  $key.SetValue('Scheme Source', 2, [Microsoft.Win32.RegistryValueKind]::DWord)
+  # 1 = named custom scheme from the Schemes key. With 2 the cursor roles work, but Mouse Properties shows the scheme as "(无)".
+  $key.SetValue('Scheme Source', 1, [Microsoft.Win32.RegistryValueKind]::DWord)
 } finally {
   $key.Close()
 }

@@ -53,7 +53,7 @@ $out = Invoke-ThemeScript $installScript
 Assert-True (-not ($out -match 'WARNING')) 'install should not emit a refresh warning'
 $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Cursors')
 Assert-True ([string]$k.GetValue('') -eq 'Pixel Neko') 'default cursor scheme name'
-Assert-True ([int]$k.GetValue('Scheme Source') -eq 2) 'Scheme Source should be 2'
+Assert-True ([int]$k.GetValue('Scheme Source') -eq 1) 'Scheme Source should be 1 (named scheme)'
 foreach ($r in $roles) {
     $p = [string]$k.GetValue($r)
     Assert-True ($p -and (Test-Path -LiteralPath $p -PathType Leaf)) "role $r points to an existing file ($p)"

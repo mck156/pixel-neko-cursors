@@ -5,6 +5,7 @@
 - 新增 GitHub Actions 工作流 `.github/workflows/verify.yml`：在 `windows-latest` 上检查光标的可复现生成、结构/热点/WinAPI 加载，并运行安装器冒烟测试。
 - CI 升级到 `actions/checkout@v7` 与 `actions/setup-python@v7`（Node 24），消除 Node 20 弃用警告。
 - CI 优化：同一分支/PR 的新推送自动取消旧运行（`concurrency`），忽略纯文档改动，固定 `pillow==12.3.0`，每个作业 `timeout-minutes: 15`。
+- 修复安装后“鼠标属性 → 指针”的方案下拉框显示为“(无)”的问题：安装脚本把 `Scheme Source` 写为 `1`（命名方案），现在打开对话框会直接显示并选中 `Pixel Neko`；安装器冒烟测试同步断言 `Scheme Source == 1`。
 
 ## v1.0.1 — 2026-12-29
 
