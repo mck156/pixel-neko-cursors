@@ -420,19 +420,19 @@ def main():
     static = {
         "neko_arrow.cur": (make_arrow(), (1, 1)),
         "neko_help.cur": (make_help(), (1, 1)),
-        "neko_crosshair.cur": (make_crosshair(), (7.5, 7.5)),
-        "neko_ibeam.cur": (make_ibeam(), (7.5, 7.5)),
+        "neko_crosshair.cur": (make_crosshair(), (8, 8)),
+        "neko_ibeam.cur": (make_ibeam(), (8, 8)),
         "neko_pen.cur": (make_pen(), (1, 15)),
-        "neko_unavailable.cur": (make_unavailable(), (7.5, 7.5)),
-        "neko_ns.cur": (make_ns(), (7.5, 7.5)),
-        "neko_we.cur": (make_we(), (7.5, 7.5)),
-        "neko_nwse.cur": (make_nwse(), (7.5, 7.5)),
-        "neko_nesw.cur": (make_nesw(), (7.5, 7.5)),
-        "neko_move.cur": (make_move(), (7.5, 7.5)),
+        "neko_unavailable.cur": (make_unavailable(), (8, 8)),
+        "neko_ns.cur": (make_ns(), (8, 8)),
+        "neko_we.cur": (make_we(), (8, 8)),
+        "neko_nwse.cur": (make_nwse(), (8, 8)),
+        "neko_nesw.cur": (make_nesw(), (8, 8)),
+        "neko_move.cur": (make_move(), (8, 8)),
         "neko_up.cur": (make_arrow(flip=True), (14, 1)),
         "neko_hand.cur": (make_hand(), (4, 1)),
-        "neko_pin.cur": (make_pin(), (7.5, 14)),
-        "neko_person.cur": (make_person(), (7.5, 7.5)),
+        "neko_pin.cur": (make_pin(), (8, 16)),
+        "neko_person.cur": (make_person(), (8, 8)),
     }
     for name, (img, hs) in static.items():
         (CUR_DIR / name).write_bytes(build_cur(img, hs))
@@ -443,7 +443,7 @@ def main():
     (CUR_DIR / "neko_working.ani").write_bytes(
         build_ani("Pixel Neko Working", [build_cur(f, (1, 1), ANI_SIZES) for f in working], jif=5))
     (CUR_DIR / "neko_busy.ani").write_bytes(
-        build_ani("Pixel Neko Busy", [build_cur(f, (7.5, 7.5), ANI_SIZES) for f in busy], jif=4))
+        build_ani("Pixel Neko Busy", [build_cur(f, (8, 8), ANI_SIZES) for f in busy], jif=4))
     print("wrote neko_working.ani neko_busy.ani")
 
     # save source frames for preview reuse

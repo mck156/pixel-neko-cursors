@@ -10,6 +10,20 @@ $dest = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Cursors\PixelNeko'
 $backupDir = Join-Path $env:LOCALAPPDATA 'PixelNeko\backup'
 $backupFile = Join-Path $backupDir 'cursors-original.reg'
 
+function Invoke-RegExe {
+  param([string[]]$Arguments)
+  $prevEap = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    $output = & reg.exe @Arguments 2>&1 | ForEach-Object { "$_" }
+    $exitCode = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $prevEap
+  }
+  if ($exitCode -ne 0) { throw ($output -join ' ') }
+  return $output
+}
+
 # 角色 -> 光标文件（顺序与 Windows 方案列表一致）
 $roles = [ordered]@{
   'Arrow'       = 'neko_arrow.cur'
@@ -42,8 +56,8 @@ foreach ($file in $roles.Values) {
 # 2. 首次安装前备份当前指针设置
 if (-not (Test-Path -LiteralPath $backupFile)) {
   New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
-  & reg.exe export 'HKCU\Control Panel\Cursors' $backupFile /y | Out-Null
-  if ($LASTEXITCODE -ne 0) { throw '备份当前指针设置失败，已中止安装。' }
+  try { Invoke-RegExe @('export', 'HKCU\Control Panel\Cursors', $backupFile, '/y') | Out-Null }
+  catch { throw "备份当前指针设置失败，已中止安装：$($_.Exception.Message)" }
   Write-Host "已备份当前指针设置：$backupFile"
 } else {
   Write-Host "已存在原始指针备份，本次不覆盖：$backupFile"
@@ -84,7 +98,9 @@ namespace PixelNeko {
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);
     public static bool RefreshCursors() {
-      return SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0x0003);
+      // SPIF_SENDCHANGE only: passing SPIF_UPDATEINIFILE makes SPI_SETCURSORS return FALSE on Windows 11 24H2.
+      if (SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0x0002)) return true;
+      return SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0x0000);
     }
   }
 }

@@ -4,6 +4,7 @@ __pycache__/
 
 # Generated intermediates
 source/frames/
+dist/
 
 # Local test / OS cruft
 .it/

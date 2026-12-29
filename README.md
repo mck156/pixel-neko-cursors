@@ -82,16 +82,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 - 动画帧尺寸为 32/48/64/96（Windows 的 `.ani` 每帧最多接受 4 个光标尺寸；128 需要时由系统放大）。
 - **Tested on** Windows 11 24H2 (build 26100). Windows 11's color/size pointer options only restyle built-in cursors and will reset a custom scheme — just run `install.bat` again to reapply Pixel Neko.
 
-## 重新生成 / Regenerate
+## 重新生成与验证 / Regenerate & Verify
 
-需要 Python 3 和 Pillow。 / Requires Python 3 and Pillow.
+需要 Python 3 和 Pillow（预览图另需 Windows 自带的微软雅黑和 Consolas 字体）。 / Requires Python 3 and Pillow.
 
 ```powershell
 pip install pillow
-python source\make_theme.py     # 生成全部 .cur / .ani，写入 cursors/
-python source\make_preview.py   # 重新生成 preview.png 与 preview-anim.gif
-python source\verify.py         # 校验文件结构并用 Windows API 试加载
+python source\make_theme.py        # 生成全部 .cur / .ani，写入 cursors/
+python source\make_preview.py      # 重新生成 preview.png 与 preview-anim.gif
+python source\verify.py            # 校验结构、尺寸、热点并用 Windows API 试加载
+python source\package_release.py   # 按 git ls-files 生成 dist\PixelNeko-Cursors.zip
 ```
+
+`source\test_installer.ps1` 会在当前账户里真实执行“安装 → 重装 → 卸载”并逐项断言（会临时改指针，建议只在测试机或专用账户上跑）。`python source\verify.py` 与 `source\test_installer.ps1` 都可以直接接入任意 CI。
 
 ## 仓库结构 / Repository layout
 
@@ -103,12 +106,19 @@ python source\verify.py         # 校验文件结构并用 Windows API 试加载
 ├─ preview.png                    # 浅色 + 深色 + 动画帧预览
 ├─ preview-anim.gif               # 动图预览
 ├─ README.md
+├─ CHANGELOG.md                   # 更新记录
 ├─ LICENSE.txt
 └─ source/
    ├─ make_theme.py               # 生成全部光标文件
    ├─ make_preview.py             # 生成预览图 / 动图
-   └─ verify.py                   # 校验 .cur/.ani 并可被 Windows 加载
+   ├─ verify.py                   # 校验结构、热点并可被 Windows 加载
+   ├─ package_release.py          # 按 git ls-files 打 Release 压缩包
+   └─ test_installer.ps1          # 安装 / 重装 / 卸载冒烟测试
 ```
+
+## 更新记录 / Changelog
+
+见 [CHANGELOG.md](CHANGELOG.md)。最新版本 v1.0.1 修复了光标热点偏移、即时刷新误报和 Release 压缩包不一致的问题。
 
 ## 许可 / License
 

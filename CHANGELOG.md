@@ -1,0 +1,21 @@
+# 更新记录 / Changelog
+
+## v1.0.1 — 2026-12-29
+
+### 修复
+- **光标热点（hotspot）**：对称光标（精确选择、文本选择、不可用、各方向调整大小、移动、人物选择、忙）的热点由 `7.5` 改为 16px 网格的真正中心 `8.0`，32/48/64/96/128 五档缩放后不再偏左上；位置选择 Pin 的热点移到针尖底部。
+- **即时刷新失败误报**：安装/卸载脚本原先用 `SPIF_UPDATEINIFILE | SPIF_SENDCHANGE`（0x0003）调用 `SPI_SETCURSORS`，在 Windows 11 24H2 上会返回 `FALSE` 并打印“刷新失败”警告；现改为 `SPIF_SENDCHANGE`（失败时回退到无标志调用），卸载脚本也会检查刷新结果并警告。
+- **Release 压缩包漂移**：新增 `source/package_release.py`，按 `git ls-files` 打包；不再混入临时脚本，并包含 `.gitattributes` / `.gitignore`。
+- `reg.exe` 导出/导入的输出改为捕获到变量，失败时带入错误信息，不再产生 stderr 噪音。
+
+### 新增
+- `source/verify.py`：增加文件清单校验、每个尺寸的热点坐标断言、动画帧热点断言。
+- `source/test_installer.ps1`：安装 → 重装（备份不被覆盖）→ 卸载（角色/默认值/Scheme Source 逐项还原、文件与备份目录清理）冒烟测试。
+- 校验与冒烟测试脚本均可直接接入 CI（`python source/verify.py`、`source/test_installer.ps1`）。
+
+### 验证
+- 在 Windows 11 24H2（build 26100）真机执行安装、重装、卸载闭环，并通过 WinAPI `LoadCursor + GetIconInfo` 读取系统实际使用的光标位图，确认识别到 Pixel Neko 的粉色箭头/文本/十字/忙/手型，且热点在修复后为正确值。
+
+## v1.0.0 — 2026-12-29
+
+- 首个公开版本：17 个指针角色、静态 5 档尺寸（32/48/64/96/128）、2 个 8 帧动画光标、浅色/深色背景适配、每用户安装与备份还原脚本、MIT 许可。

@@ -9,6 +9,20 @@ $backupFile = Join-Path $dataDir 'backup\cursors-original.reg'
 $roleNames = @('Arrow','Help','AppStarting','Wait','Crosshair','IBeam','NWPen','No',
                'SizeNS','SizeWE','SizeNWSE','SizeNESW','SizeAll','UpArrow','Hand','Pin','Person')
 
+function Invoke-RegExe {
+  param([string[]]$Arguments)
+  $prevEap = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    $output = & reg.exe @Arguments 2>&1 | ForEach-Object { "$_" }
+    $exitCode = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $prevEap
+  }
+  if ($exitCode -ne 0) { throw ($output -join ' ') }
+  return $output
+}
+
 # 1. 先清掉本主题写入的角色值，再用备份还原（reg import 不会删除备份里不存在的值）
 try {
   $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Cursors', $true)
@@ -34,8 +48,8 @@ try {
 # 2. 还原原始指针设置
 $restored = $false
 if (Test-Path -LiteralPath $backupFile) {
-  & reg.exe import $backupFile | Out-Null
-  if ($LASTEXITCODE -ne 0) { throw "恢复原始指针设置失败：$backupFile" }
+  try { Invoke-RegExe @('import', $backupFile) | Out-Null }
+  catch { throw "恢复原始指针设置失败：$backupFile（$($_.Exception.Message)）" }
   $restored = $true
 } else {
   Write-Warning '未找到安装前的备份；已移除本主题的角色设置，指针将回落到系统默认值。'
@@ -50,13 +64,15 @@ namespace PixelNeko {
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);
     public static bool RefreshCursors() {
-      return SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0x0003);
+      // SPIF_SENDCHANGE only: passing SPIF_UPDATEINIFILE makes SPI_SETCURSORS return FALSE on Windows 11 24H2.
+      if (SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0x0002)) return true;
+      return SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0x0000);
     }
   }
 }
 '@
 if (-not ('PixelNeko.Native' -as [type])) { Add-Type -TypeDefinition $signature }
-[void][PixelNeko.Native]::RefreshCursors()
+if (-not [PixelNeko.Native]::RefreshCursors()) { Write-Warning '已恢复注册表设置，但立即刷新指针失败；注销或重启后会生效。' }
 
 # 4. 删除安装的文件与备份目录
 if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
