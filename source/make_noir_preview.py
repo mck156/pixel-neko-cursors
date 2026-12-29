@@ -1,135 +1,44 @@
 # -*- coding: utf-8 -*-
-"""Generate preview.png and preview-anim.gif for the Noir Neko cursor theme."""
+"""Generate the Noir Neko showcase: preview.png, preview-anim.gif and roles.png."""
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import make_noir_theme as nt
-from PIL import Image, ImageDraw, ImageFont
+import showcase as sc
 
 ROOT = HERE.parent
 OUT = ROOT / "themes" / "noir-neko"
-FONT = "C:/Windows/Fonts/msyh.ttc"
-FONT_B = "C:/Windows/Fonts/msyhbd.ttc"
-FONT_M = "C:/Windows/Fonts/consola.ttf"
-
-INK = (22, 22, 30)
-INK_SOFT = (104, 111, 126)
-AMBER = (255, 199, 44)
-
-ITEMS = [
-    ("Arrow", "正常选择", nt.make_arrow()),
-    ("Help", "帮助选择", nt.make_help()),
-    ("AppStarting", "后台运行", nt.make_working()[0], True),
-    ("Wait", "忙", nt.make_busy()[0], True),
-    ("Crosshair", "精确选择", nt.make_crosshair()),
-    ("IBeam", "文本选择", nt.make_ibeam()),
-    ("NWPen", "手写", nt.make_pen()),
-    ("No", "不可用", nt.make_no()),
-    ("SizeNS", "垂直调整大小", nt.make_ns()),
-    ("SizeWE", "水平调整大小", nt.make_we()),
-    ("SizeNWSE", "沿对角线调整大小 1", nt.make_nwse()),
-    ("SizeNESW", "沿对角线调整大小 2", nt.make_nesw()),
-    ("SizeAll", "移动", nt.make_move()),
-    ("UpArrow", "候选", nt.make_arrow(flip=True)),
-    ("Hand", "链接选择", nt.make_hand()),
-    ("Pin", "位置选择", nt.make_pin()),
-    ("Person", "个人选择", nt.make_person()),
-]
 
 
-def font(path, size):
-    return ImageFont.truetype(path, size)
-
-
-def paste_scaled(canvas, frame16, size, x, y):
-    big = frame16.resize((size, size), Image.Resampling.NEAREST)
-    if canvas.mode == "RGBA":
-        canvas.alpha_composite(big, (x, y))
-    else:
-        canvas.paste(big, (x, y), big)
-
-
-def panel(draw, box, radius, fill, outline=None):
-    draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=1)
-
-
-def draw_grid(img, d, top, dark):
-    panel_fill = (18, 18, 26) if dark else (255, 255, 255)
-    tile_fill = (30, 30, 42) if dark else (247, 247, 250)
-    tile_edge = (54, 55, 74) if dark else (228, 230, 238)
-    title_col = (246, 246, 250) if dark else INK
-    sub_col = (162, 168, 184) if dark else INK_SOFT
-    cn_col = (246, 246, 250) if dark else INK
-    en_col = (144, 151, 168) if dark else (128, 135, 150)
-    f_title = font(FONT_B, 22)
-    f_note = font(FONT, 15)
-    f_cn = font(FONT_B, 17)
-    f_en = font(FONT_M, 13)
-
-    x0, y0, w, h = 48, top, 1344, 612
-    panel(d, (x0, y0, x0 + w, y0 + h), 26, panel_fill)
-    d.text((x0 + 26, y0 + 20), "浅色背景" if not dark else "深色背景", font=f_title, fill=title_col)
-    d.text((x0 + w - 26, y0 + 26), "17 个指针角色 · 浅色与深色界面各一套预览", font=f_note, fill=sub_col, anchor="ra")
-
-    tw, th, gx, gy = 206, 168, 12, 14
-    start_x = x0 + (w - (6 * tw + 5 * gx)) // 2
-    start_y = y0 + 60
-    for i, item in enumerate(ITEMS):
-        role, cn, frame = item[0], item[1], item[2]
-        animated = len(item) > 3
-        cx = start_x + (i % 6) * (tw + gx)
-        cy = start_y + (i // 6) * (th + gy)
-        panel(d, (cx, cy, cx + tw, cy + th), 18, tile_fill, tile_edge)
-        paste_scaled(img, frame, 96, cx + (tw - 96) // 2, cy + 10)
-        d.text((cx + tw // 2, cy + 126), cn, font=f_cn, fill=cn_col, anchor="mm")
-        d.text((cx + tw // 2, cy + 148), role, font=f_en, fill=en_col, anchor="mm")
-        if animated:
-            d.rounded_rectangle((cx + tw - 54, cy + 10, cx + tw - 12, cy + 32), 8, fill=AMBER)
-            d.text((cx + tw - 33, cy + 21), "动画", font=font(FONT_B, 12), fill=(20, 20, 28), anchor="mm")
-
-
-def make_poster():
-    W, H = 1440, 1480
-    img = Image.new("RGBA", (W, H), (245, 246, 249, 255))
-    d = ImageDraw.Draw(img)
-    d.rectangle((0, 0, W, 8), fill=INK)
-    d.text((48, 38), "Noir Neko · 高对比像素猫指针主题", font=font(FONT_B, 46), fill=INK)
-    d.text((50, 112), "原创 16px 像素画  ·  黑白高对比 + 琥珀黄点睛  ·  17 个指针角色  ·  静态 5 档 32/48/64/96/128  ·  动画 4 档 32/48/64/96",
-           font=font(FONT, 19), fill=INK_SOFT)
-    paste_scaled(img, nt.make_person(), 84, W - 140, 40)
-    paste_scaled(img, nt.make_arrow(), 56, W - 214, 76)
-
-    draw_grid(img, d, 170, dark=False)
-    draw_grid(img, d, 804, dark=True)
-
-    d.text((W // 2, H - 34), "原创像素画 · 可自由使用与修改 · 安装方法见 README.md",
-           font=font(FONT, 15), fill=(130, 136, 150), anchor="mm")
-    img.convert("RGB").save(OUT / "preview.png", optimize=True)
-    print("preview.png saved", (W, H))
-
-
-def make_gif():
-    # Noir Neko animated preview: Busy only, light background.
-    W, H = 390, 220
-    bg_light = (247, 247, 250)
-    frames = nt.make_busy()
-    cn, en = "忙", "Wait · Busy"
-    out_frames = []
-    for k in range(8):
-        im = Image.new("RGB", (W, H), bg_light)
-        d = ImageDraw.Draw(im)
-        big = frames[k].resize((128, 128), Image.Resampling.NEAREST)
-        im.paste(big, ((W - 128) // 2, 14), big)
-        d.text((W // 2, 166), cn, font=font(FONT_B, 20), fill=INK, anchor="mm")
-        d.text((W // 2, 192), en, font=font(FONT_M, 13), fill=INK_SOFT, anchor="mm")
-        out_frames.append(im)
-    out_frames[0].save(OUT / "preview-anim.gif", save_all=True, append_images=out_frames[1:],
-                       duration=95, loop=0, optimize=True)
-    print("preview-anim.gif saved")
+def main():
+    reps = [
+        ("正常选择", nt.make_arrow()),
+        ("文本选择", nt.make_ibeam()),
+        ("精确选择", nt.make_crosshair()),
+        ("链接选择", nt.make_hand()),
+        ("位置选择", nt.make_pin()),
+    ]
+    roles = [
+        ("正常选择", nt.make_arrow()), ("帮助选择", nt.make_help()),
+        ("后台运行", nt.make_working()[0]), ("忙", nt.make_busy()[0]),
+        ("精确选择", nt.make_crosshair()), ("文本选择", nt.make_ibeam()),
+        ("手写", nt.make_pen()), ("不可用", nt.make_no()),
+        ("垂直调整大小", nt.make_ns()), ("水平调整大小", nt.make_we()),
+        ("沿对角线\n调整大小 1", nt.make_nwse()), ("沿对角线\n调整大小 2", nt.make_nesw()),
+        ("移动", nt.make_move()), ("候选", nt.make_arrow(flip=True)),
+        ("链接选择", nt.make_hand()), ("位置选择", nt.make_pin()),
+        ("个人选择", nt.make_person()),
+    ]
+    sc.render_theme(
+        OUT, "Noir Neko", "黑白高对比像素猫 · 17 个指针角色", "High-contrast black & white cat · 17 cursor roles",
+        bg=(247, 247, 250), ink=(22, 22, 30), soft=(110, 117, 132),
+        accent=(255, 199, 44), accent_soft=(255, 242, 205),
+        mascot=nt.make_person(), reps=reps,
+        anim_frames=nt.make_busy(), anim_label="忙", roles=roles,
+    )
 
 
 if __name__ == "__main__":
-    make_poster()
-    make_gif()
+    main()

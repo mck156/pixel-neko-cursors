@@ -9,15 +9,16 @@ Two original pixel-art cat cursor themes for Windows, sharing one installer, hea
 
 ## Themes showcase
 
-Both themes are shown side by side in two columns: the full static preview on top, and a light-background animation below — **Pixel Neko** shows “Working in Background”, **Noir Neko** shows “Busy”.
+Both themes are shown side by side; each hero image is animated on a light background: **Pixel Neko** animates “Working in Background”, **Noir Neko** animates “Busy”.
 
 <p align="center">
-  <a href="themes/pixel-neko/preview.png"><img src="themes/pixel-neko/preview.png" width="49%" alt="Pixel Neko full preview" /></a>
-  <a href="themes/noir-neko/preview.png"><img src="themes/noir-neko/preview.png" width="49%" alt="Noir Neko full preview" /></a>
+  <img src="themes/pixel-neko/preview-anim.gif" width="49%" alt="Pixel Neko showcase animation" />
+  <img src="themes/noir-neko/preview-anim.gif" width="49%" alt="Noir Neko showcase animation" />
 </p>
+
 <p align="center">
-  <img src="themes/pixel-neko/preview-anim.gif" width="300" alt="Pixel Neko Working in Background animation (light background)" />
-  <img src="themes/noir-neko/preview-anim.gif" width="300" alt="Noir Neko Busy animation (light background)" />
+  <a href="themes/pixel-neko/roles.png">Pixel Neko · all 17 cursor roles</a> &nbsp;·&nbsp;
+  <a href="themes/noir-neko/roles.png">Noir Neko · all 17 cursor roles</a>
 </p>
 
 ## Themes
@@ -109,8 +110,8 @@ Requires Python 3 and Pillow (`pillow==12.3.0` is the tested version; preview ge
 python -m pip install "pillow==12.3.0"
 python source\make_theme.py         # Pixel Neko cursors -> themes\pixel-neko\cursors
 python source\make_noir_theme.py    # Noir Neko cursors -> themes\noir-neko\cursors
-python source\make_preview.py       # Pixel Neko preview image / GIF
-python source\make_noir_preview.py  # Noir Neko preview image / GIF
+python source\make_preview.py       # Pixel Neko hero / GIF / roles sheet
+python source\make_noir_preview.py  # Noir Neko hero / GIF / roles sheet
 python source\verify.py --theme pixel-neko
 python source\verify.py --theme noir-neko
 python source\package_release.py    # build dist\PixelNeko-Cursors.zip from git ls-files

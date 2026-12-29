@@ -9,15 +9,16 @@
 
 ## 主题展示
 
-两套主题并排成两列：上方是完整静态大图，下方是浅色背景动图——**Pixel Neko** 展示「后台运行」，**Noir Neko** 展示「忙」。
+两套主题并排成两列，主视觉直接带浅色背景动图：**Pixel Neko** 里动起来的是「后台运行」，**Noir Neko** 里是「忙」。
 
 <p align="center">
-  <a href="themes/pixel-neko/preview.png"><img src="themes/pixel-neko/preview.png" width="49%" alt="Pixel Neko 完整预览" /></a>
-  <a href="themes/noir-neko/preview.png"><img src="themes/noir-neko/preview.png" width="49%" alt="Noir Neko 完整预览" /></a>
+  <img src="themes/pixel-neko/preview-anim.gif" width="49%" alt="Pixel Neko 主题展示动图" />
+  <img src="themes/noir-neko/preview-anim.gif" width="49%" alt="Noir Neko 主题展示动图" />
 </p>
+
 <p align="center">
-  <img src="themes/pixel-neko/preview-anim.gif" width="300" alt="Pixel Neko 后台运行动画（浅色背景）" />
-  <img src="themes/noir-neko/preview-anim.gif" width="300" alt="Noir Neko 忙动画（浅色背景）" />
+  <a href="themes/pixel-neko/roles.png">Pixel Neko · 全部 17 个指针角色</a> &nbsp;·&nbsp;
+  <a href="themes/noir-neko/roles.png">Noir Neko · 全部 17 个指针角色</a>
 </p>
 
 ## 主题一览
@@ -109,8 +110,8 @@ python source\verify.py --dir .\my-sky
 python -m pip install "pillow==12.3.0"
 python source\make_theme.py         # Pixel Neko 光标 -> themes\pixel-neko\cursors
 python source\make_noir_theme.py    # Noir Neko 光标 -> themes\noir-neko\cursors
-python source\make_preview.py       # Pixel Neko 预览图 / 动图
-python source\make_noir_preview.py  # Noir Neko 预览图 / 动图
+python source\make_preview.py       # Pixel Neko 主视觉 / 动图 / 角色一览
+python source\make_noir_preview.py  # Noir Neko 主视觉 / 动图 / 角色一览
 python source\verify.py --theme pixel-neko
 python source\verify.py --theme noir-neko
 python source\package_release.py    # 按 git ls-files 生成 dist\PixelNeko-Cursors.zip
