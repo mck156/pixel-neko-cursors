@@ -21,9 +21,13 @@ concurrency:
 
 jobs:
   cursors:
-    name: Cursor files & reproducible build
+    name: Cursor files & reproducible build (${{ matrix.theme }})
     runs-on: windows-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [pixel-neko, noir-neko]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -35,16 +39,17 @@ jobs:
         shell: pwsh
         run: |
           python source/make_theme.py
-          git diff --exit-code -- cursors
-      - name: Validate cursor files (structure, hotspots, WinAPI load)
+          python source/make_noir_theme.py
+          git diff --exit-code -- themes
+      - name: Validate cursor files (${{ matrix.theme }})
         shell: pwsh
-        run: python source/verify.py
+        run: python source/verify.py --theme ${{ matrix.theme }}
       - name: Build release zip
         shell: pwsh
         run: python source/package_release.py dist/PixelNeko-Cursors.zip
 
   installer:
-    name: Installer smoke test (install, reinstall, uninstall)
+    name: Installer smoke test (all themes, reinstall, uninstall)
     runs-on: windows-latest
     timeout-minutes: 15
     steps:

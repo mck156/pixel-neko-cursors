@@ -14,6 +14,9 @@
 - 整理脚本与上手体验：PowerShell 脚本统一移入 `scripts/`（`install.ps1` / `uninstall.ps1` / `status.ps1` / `test_installer.ps1`），根目录只保留三个 `.bat` 入口；新增根目录 `使用说明.txt` 与 README 顶部“快速开始”速查表，避免扩展名隐藏时不知道双击哪个文件。
 - README 修订：中文与英文拆成两个独立文件（`README.md` 为中文、`README.en.md` 为 English，顶部互相跳转）；新增 Latest Release（v1.0.1）与 `main` 未发布改动的版本提示；Windows 10 明确标为未实测并同步修正平台徽章；把“自定义配色”提升为独立章节；固定 `pillow==12.3.0`；Releases 改为绝对链接；注明 `Unblock-File` 需在解压目录执行、纯文档提交不会触发 CI。
 - 修复 `preview-anim.gif` 的排版错误：浅色/深色标签与背景错位（右侧浅色背景被标成“深色”导致白字几乎看不见、左下深色背景被标成“浅色”）。现在按“上排浅色、下排深色、两列分别为后台运行/忙”排列，标签与背景一致。
+- 新主题 **Noir Neko · 高对比像素猫**（`themes/noir-neko/`）：原创黑白高对比画风，白色填充 + 黑色描边 + 琥珀黄点睛，配以青/灰动画点缀；同为 17 个指针角色、静态 5 档尺寸、2 个 8 帧动画；新增 `source/make_noir_theme.py`、`source/make_noir_preview.py` 与 `themes/noir-neko/preview.png` / `preview-anim.gif`。
+- 仓库重构为多主题结构：各主题位于 `themes/<id>/`（含 `theme.json`、入口 `.bat`、`cursors/`、预览与说明）；共享脚本改为 `scripts/install.ps1 -Theme <id> | -ThemeDir <目录>` 支持安装/切换主题，`uninstall.ps1` 清理本系列全部主题并还原，`status.ps1` 自动识别当前生效主题。原始备份位置统一为 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`，并自动迁移旧版 `%LOCALAPPDATA%\PixelNeko\backup\cursors-original.reg`（保留原备份内容）。
+- 工具链适配多主题：`verify.py --theme <id>`、`make_theme.py` / `make_preview.py` 输出改到 `themes/pixel-neko/`、CI 光标作业按主题矩阵校验、`test_installer.ps1` 依次安装两套主题并验证切换、重装、自检与卸载还原。README / 使用说明更新为双主题系列导航，并新增 `series-preview.png` 对比图。
 
 ## v1.0.1 — 2026-12-29
 

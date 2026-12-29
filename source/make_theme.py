@@ -12,7 +12,7 @@ BASE = 16
 SIZES = [32, 48, 64, 96, 128]
 ANI_SIZES = [32, 48, 64, 96]  # Windows ANI frame accepts at most 4 cursor entries
 ROOT = Path(__file__).resolve().parent.parent
-CUR_DIR = ROOT / "cursors"
+CUR_DIR = ROOT / "themes" / "pixel-neko" / "cursors"
 
 COL = {
     "K": (43, 34, 48, 255),      # outline plum

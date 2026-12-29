@@ -2,7 +2,7 @@
 """Validate Pixel Neko cursor files: structure, sizes, hotspots and (optionally) Windows loading.
 
 Usage:
-    python source/verify.py [--dir DIR]
+    python source/verify.py [--theme pixel-neko|noir-neko] [--dir DIR]
 
 Set PIXELNEKO_SKIP_WINLOAD=1 to skip the LoadCursorFromFileW check. On non-Windows
 platforms the Windows loader check is skipped automatically; structural checks still run.
@@ -15,7 +15,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_CURDIR = ROOT / "cursors"
+THEMES_DIR = ROOT / "themes"
+THEME_IDS = ["pixel-neko", "noir-neko"]
+DEFAULT_THEME = "pixel-neko"
 BASE = 16
 SIZES = [32, 48, 64, 96, 128]
 ANI_SIZES = [32, 48, 64, 96]
@@ -175,12 +177,17 @@ def check_dir(curdir):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Validate Pixel Neko cursor files.")
-    parser.add_argument("--dir", default=str(DEFAULT_CURDIR),
-                        help="cursor directory to validate (default: repo cursors/)")
+    parser.add_argument("--theme", default=DEFAULT_THEME, choices=THEME_IDS,
+                        help="theme id whose cursor set to validate (default: pixel-neko)")
+    parser.add_argument("--dir", default=None,
+                        help="cursor directory override (default: themes/<theme>/cursors)")
     args = parser.parse_args(argv)
-    curdir = Path(args.dir)
-    if not curdir.is_absolute():
-        curdir = Path.cwd() / curdir
+    if args.dir is None:
+        curdir = THEMES_DIR / args.theme / "cursors"
+    else:
+        curdir = Path(args.dir)
+        if not curdir.is_absolute():
+            curdir = Path.cwd() / curdir
     curdir = curdir.resolve()
     if not curdir.is_dir():
         print("BAD cursor directory not found:", curdir)

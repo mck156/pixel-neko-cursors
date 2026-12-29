@@ -1,11 +1,14 @@
-﻿Pixel Neko 像素猫鼠标指针主题 —— 快速开始
+﻿Pixel Neko 系列鼠标指针主题 —— 快速开始
 
-解压后，在这个文件夹里双击：
+本仓库包含两套原创像素猫主题：
+  themes/pixel-neko/    Pixel Neko（粉彩像素猫）
+  themes/noir-neko/     Noir Neko（黑白高对比像素猫，琥珀黄点缀）
 
-  install.bat     安装主题（首次安装会自动备份你原来的指针设置）
-  uninstall.bat   卸载并还原安装前的指针
-  status.bat      状态自检（查看主题是否生效、是否被系统重置）
+安装某个主题：打开 themes 文件夹，进入你想要的主题，双击里面的 install.bat。
+切换到另一套主题：进入另一主题文件夹，双击它的 install.bat 即可（原始指针备份共用，不会被覆盖）。
+卸载并还原安装前的指针：双击任意主题文件夹里的 uninstall.bat。
+查看状态：双击任意主题文件夹里的 status.bat。
 
-不需要直接运行 scripts 文件夹里的 .ps1 文件 —— 上面的 .bat 会自动调用它们。
+不需要直接运行 scripts 文件夹里的 .ps1 —— 主题文件夹里的 .bat 会自动调用它们。
 
-完整说明、自定义配色和常见问题见 README.md；更新记录见 CHANGELOG.md。
+完整说明、预览和自定义配色见 README.md（English: README.en.md）；更新记录见 CHANGELOG.md。

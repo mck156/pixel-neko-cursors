@@ -135,7 +135,7 @@ def make_poster():
 
     d.text((W // 2, H - 34), "原创像素画 · 可自由使用与修改 · 安装方法见 README.md",
            font=font(FONT, 15), fill=(160, 138, 158), anchor="mm")
-    img.convert("RGB").save(ROOT / "preview.png", optimize=True)
+    img.convert("RGB").save(ROOT / "themes" / "pixel-neko" / "preview.png", optimize=True)
     print("preview.png saved", (W, H))
 
 
@@ -167,7 +167,7 @@ def make_gif():
                 d.text((ox + cw // 2, oy + 192), en, font=f_sub, fill=col_sub, anchor="mm")
                 d.text((ox + 14, oy + 12), "深色" if dark else "浅色", font=f_tag, fill=col_sub)
         out_frames.append(im)
-    out_frames[0].save(ROOT / "preview-anim.gif", save_all=True, append_images=out_frames[1:],
+    out_frames[0].save(ROOT / "themes" / "pixel-neko" / "preview-anim.gif", save_all=True, append_images=out_frames[1:],
                        duration=95, loop=0, optimize=True)
     print("preview-anim.gif saved")
 
