@@ -42,7 +42,7 @@ ITEMS = [
     ("UpArrow", "候选", mt.make_arrow(flip=True)),
     ("Hand", "链接选择", mt.make_hand()),
     ("Pin", "位置选择", mt.make_pin()),
-    ("Person", "人物选择", mt.make_person()),
+    ("Person", "个人选择", mt.make_person()),
 ]
 
 

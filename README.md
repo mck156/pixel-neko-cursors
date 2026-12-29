@@ -14,7 +14,7 @@ An original, cute pixel-art cat cursor theme for Windows. All 17 cursor roles ar
 
 ## 特点 / Features
 
-- **17 个指针角色**，覆盖 Windows 11「鼠标属性 → 指针」里的全部槽位（包括较新的「位置选择 Pin」「人物选择 Person」）。 / Covers all 17 Windows cursor roles.
+- **17 个指针角色**，覆盖 Windows 11「鼠标属性 → 指针」里的全部槽位（包括较新的「位置选择 Pin」「个人选择 Person」）。 / Covers all 17 Windows cursor roles.
 - **静态光标 5 档内嵌尺寸**：32 / 48 / 64 / 96 / 128 px，高 DPI 下照样保持清晰像素，不会糊。 / Static cursors embed 5 native sizes.
 - **2 个动画光标**：后台运行（箭头 + 四色旋转点）、忙（八点旋转环 + 粉色爱心），各 8 帧循环。 / Two animated cursors, 8 frames each.
 - **深色描边 + 浅色主体**：在白色和深色背景上都看得清。 / Dark outline + light fills, readable on light and dark backgrounds.
@@ -40,7 +40,7 @@ An original, cute pixel-art cat cursor theme for Windows. All 17 cursor roles ar
 | 候选 | UpArrow | [neko_up.cur](cursors/neko_up.cur) | 静态 |
 | 链接选择 | Hand | [neko_hand.cur](cursors/neko_hand.cur) | 静态 |
 | 位置选择 | Pin | [neko_pin.cur](cursors/neko_pin.cur) | 静态 |
-| 人物选择 | Person | [neko_person.cur](cursors/neko_person.cur) | 静态 |
+| 个人选择 | Person | [neko_person.cur](cursors/neko_person.cur) | 静态 |
 
 ## 安装（推荐） / Install
 
@@ -90,11 +90,25 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 pip install pillow
 python source\make_theme.py        # 生成全部 .cur / .ani，写入 cursors/
 python source\make_preview.py      # 重新生成 preview.png 与 preview-anim.gif
-python source\verify.py            # 校验结构、尺寸、热点并用 Windows API 试加载
+python source\verify.py            # 校验结构、尺寸、热点并用 Windows API 试加载（--dir 可指定任意输出目录）
 python source\package_release.py   # 按 git ls-files 生成 dist\PixelNeko-Cursors.zip
 ```
 
 `source\test_installer.ps1` 会在当前账户里真实执行“安装 → 重装 → 卸载”并逐项断言（会临时改指针，建议只在测试机或专用账户上跑）。`python source\verify.py` 与 `source\test_installer.ps1` 都可以直接接入任意 CI。仓库自带 `.github/workflows/verify.yml`，在每次 push / PR 时于 `windows-latest` 上自动运行这些检查。
+
+### 自定义配色 / Custom colorway
+
+主色可以用脚本重新生成（默认主题粉 `#FF7EB6`）：
+
+```powershell
+python source\make_theme.py --accent "#58C4DD" --out my-sky
+python source\verify.py --dir .\my-sky
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -CursorsDir .\my-sky
+```
+
+- `--accent` 接受任意 `#RRGGBB`（也支持 3 位简写），脚本会自动派生高光色、鼻尖/禁用符号的深色以及动画渐变；不传则生成原始粉色主题。
+- `--out` 相对路径按仓库根目录解析；不传则写入仓库的 `cursors/`（默认主题）。生成到 `my-sky` 这类目录后，可用 `verify.py --dir` 校验，再用 `install.ps1 -CursorsDir` 安装（`-CursorsDir` 的相对路径基于当前工作目录）。`install.bat -CursorsDir .\my-sky` 同样可用（双击时等价于无参数）。
+- 卸载、原指针备份、方案名与默认主题完全一致；想回到默认配色，直接再运行一次 `install.bat` 覆盖回默认 `cursors/` 即可。
 
 ## 仓库结构 / Repository layout
 

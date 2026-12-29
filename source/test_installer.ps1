@@ -66,9 +66,9 @@ $k.Close(); $schemes.Close()
 Assert-True ((Get-ChildItem -LiteralPath $dest -File | Measure-Object).Count -eq 17) '17 cursor files installed'
 Assert-True (Test-Path -LiteralPath $backup -PathType Leaf) 'backup .reg exists'
 
-Write-Host '== install.ps1 again (backup must not be overwritten)'
+Write-Host '== install.ps1 again with explicit -CursorsDir (backup must not be overwritten)'
 $hashBefore = (Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash
-$out2 = Invoke-ThemeScript $installScript
+$out2 = & $installScript -CursorsDir (Join-Path $root 'cursors') 2>&1 | Out-String; if (-not $?) { throw "install with -CursorsDir failed -> $out2" }
 Assert-True (-not ($out2 -match 'WARNING')) 'reinstall should not emit a refresh warning'
 $hashAfter = (Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash
 Assert-True ($hashBefore -eq $hashAfter) 'original backup unchanged after reinstall'

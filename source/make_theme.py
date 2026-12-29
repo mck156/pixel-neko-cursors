@@ -1,6 +1,8 @@
 
 # -*- coding: utf-8 -*-
 """Pixel Neko cursor theme generator (Windows .cur / .ani)."""
+import argparse
+import colorsys
 import math
 import struct
 from pathlib import Path
@@ -26,7 +28,49 @@ COL = {
     "3": (255, 226, 238, 255),
     "4": (255, 240, 247, 255),
 }
+DEFAULT_ACCENT = "#FF7EB6"
+DEFAULT_COL = {k: v for k, v in COL.items()}
 TRAIL = ["Y", "P", "P", "p", "1", "2", "3", "4"]
+
+
+def _parse_hex(value):
+    s = str(value).strip().lstrip("#")
+    if len(s) == 3:
+        s = "".join(ch * 2 for ch in s)
+    if len(s) != 6 or any(ch not in "0123456789abcdefABCDEF" for ch in s):
+        raise ValueError("accent must be a hex color like #58C4DD")
+    return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _mix(c1, c2, t):
+    return tuple(int(round(a + (b - a) * t)) for a, b in zip(c1, c2))
+
+
+def _deepen(rgb, factor=0.72):
+    h, l, s = colorsys.rgb_to_hls(*(v / 255.0 for v in rgb))
+    rgb2 = colorsys.hls_to_rgb(h, max(0.0, l * factor), min(1.0, s * 1.08))
+    return tuple(int(round(v * 255)) for v in rgb2)
+
+
+def configure_palette(accent=None):
+    """Reset COL to the original pink theme, or derive a palette from an accent color."""
+    COL.clear()
+    COL.update(DEFAULT_COL)
+    if accent is None:
+        return DEFAULT_ACCENT
+    rgb = _parse_hex(accent)
+    if rgb == DEFAULT_COL["P"][:3]:
+        return DEFAULT_ACCENT
+    white = (255, 250, 252)
+    p = _mix(rgb, white, 0.5)
+    r = _deepen(rgb)
+    tints = [_mix(rgb, white, t) for t in (0.34, 0.61, 0.78, 0.88)]
+    COL["P"] = (*rgb, 255)
+    COL["p"] = (*p, 255)
+    COL["R"] = (*r, 255)
+    for i, tint in enumerate(tints, 1):
+        COL[str(i)] = (*tint, 255)
+    return "#%02X%02X%02X" % rgb
 
 
 def blank():
@@ -415,8 +459,24 @@ def build_ani(name, frame_curs, jif=5):
     return b"RIFF" + struct.pack("<I", len(body)) + body
 
 
-def main():
-    CUR_DIR.mkdir(parents=True, exist_ok=True)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Generate the Pixel Neko cursor files.")
+    parser.add_argument("--accent", metavar="HEX",
+                        help="accent color for the main shapes, e.g. #58C4DD (default: theme pink #FF7EB6)")
+    parser.add_argument("--out", metavar="DIR",
+                        help="output directory (default: repo cursors/); relative paths resolve against the repo root")
+    args = parser.parse_args(argv)
+    try:
+        accent = configure_palette(args.accent)
+    except ValueError as exc:
+        parser.error(str(exc))
+    out_dir = Path(args.out).expanduser() if args.out else CUR_DIR
+    if not out_dir.is_absolute():
+        out_dir = ROOT / out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if args.accent:
+        print("accent:", accent)
+    is_default_dir = out_dir.resolve() == CUR_DIR.resolve()
     static = {
         "neko_arrow.cur": (make_arrow(), (1, 1)),
         "neko_help.cur": (make_help(), (1, 1)),
@@ -435,16 +495,19 @@ def main():
         "neko_person.cur": (make_person(), (8, 8)),
     }
     for name, (img, hs) in static.items():
-        (CUR_DIR / name).write_bytes(build_cur(img, hs))
+        (out_dir / name).write_bytes(build_cur(img, hs))
         print("wrote", name)
 
     working = make_working()
     busy = make_busy()
-    (CUR_DIR / "neko_working.ani").write_bytes(
+    (out_dir / "neko_working.ani").write_bytes(
         build_ani("Pixel Neko Working", [build_cur(f, (1, 1), ANI_SIZES) for f in working], jif=5))
-    (CUR_DIR / "neko_busy.ani").write_bytes(
+    (out_dir / "neko_busy.ani").write_bytes(
         build_ani("Pixel Neko Busy", [build_cur(f, (8, 8), ANI_SIZES) for f in busy], jif=4))
     print("wrote neko_working.ani neko_busy.ani")
+    if not is_default_dir:
+        print("output:", out_dir)
+        return
 
     # save source frames for preview reuse
     src = ROOT / "source" / "frames"

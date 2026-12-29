@@ -6,6 +6,9 @@
 - CI 升级到 `actions/checkout@v7` 与 `actions/setup-python@v7`（Node 24），消除 Node 20 弃用警告。
 - CI 优化：同一分支/PR 的新推送自动取消旧运行（`concurrency`），忽略纯文档改动，固定 `pillow==12.3.0`，每个作业 `timeout-minutes: 15`。
 - 修复安装后“鼠标属性 → 指针”的方案下拉框显示为“(无)”的问题：安装脚本把 `Scheme Source` 写为 `1`（命名方案），现在打开对话框会直接显示并选中 `Pixel Neko`；安装器冒烟测试同步断言 `Scheme Source == 1`。
+- 新功能：**自定义主色配色**。`python source/make_theme.py --accent "#58C4DD" --out my-sky` 可按任意主色重新生成整套光标并自动派生高光、深色与动画渐变；`install.ps1 -CursorsDir <目录>`（`install.bat` 也会转发参数）可从自定义目录安装，无需覆盖仓库默认的 `cursors/`。
+- 增强：`source/verify.py --dir <目录>` 可校验任意生成目录；在非 Windows 平台不再因导入 `ctypes.WinDLL` 而报错（自动跳过 WinAPI 加载检查）。
+- 文案修正：README 与预览图把 Windows 11 中文界面里的“个人选择”误写为“人物选择”，已更正；安装器冒烟测试覆盖了 `-CursorsDir` 安装路径。
 
 ## v1.0.1 — 2026-12-29
 

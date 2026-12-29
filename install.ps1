@@ -1,11 +1,21 @@
 ﻿<#
   Pixel Neko 像素猫指针主题 - 安装脚本（当前用户，无需管理员）
   双击 install.bat 即可；也可在 PowerShell 中运行：
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 [-CursorsDir <目录>]
 #>
+param(
+  [string]$CursorsDir = ''
+)
 $ErrorActionPreference = 'Stop'
 $ThemeName = 'Pixel Neko'
-$src = Join-Path $PSScriptRoot 'cursors'
+if ([string]::IsNullOrWhiteSpace($CursorsDir)) {
+  $src = Join-Path $PSScriptRoot 'cursors'
+} else {
+  $src = $CursorsDir
+  if (-not [System.IO.Path]::IsPathRooted($src)) { $src = Join-Path (Get-Location).Path $src }
+  $src = [System.IO.Path]::GetFullPath($src)
+}
+if (-not (Test-Path -LiteralPath $src -PathType Container)) { throw "找不到光标文件夹：$src" }
 $dest = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Cursors\PixelNeko'
 $backupDir = Join-Path $env:LOCALAPPDATA 'PixelNeko\backup'
 $backupFile = Join-Path $backupDir 'cursors-original.reg'

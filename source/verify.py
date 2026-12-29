@@ -1,17 +1,21 @@
 # -*- coding: utf-8 -*-
-"""Validate every Pixel Neko cursor file: structure, sizes, hotspots and (optionally) Windows loading.
+"""Validate Pixel Neko cursor files: structure, sizes, hotspots and (optionally) Windows loading.
 
-Set PIXELNEKO_SKIP_WINLOAD=1 to skip the LoadCursorFromFileW check on non-interactive hosts.
+Usage:
+    python source/verify.py [--dir DIR]
+
+Set PIXELNEKO_SKIP_WINLOAD=1 to skip the LoadCursorFromFileW check. On non-Windows
+platforms the Windows loader check is skipped automatically; structural checks still run.
 """
+import argparse
 import ctypes
 import os
 import struct
 import sys
-from ctypes import wintypes
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CURDIR = ROOT / "cursors"
+DEFAULT_CURDIR = ROOT / "cursors"
 BASE = 16
 SIZES = [32, 48, 64, 96, 128]
 ANI_SIZES = [32, 48, 64, 96]
@@ -42,11 +46,12 @@ EXPECTED_ANI = {
 EXPECTED_FILES = set(EXPECTED_CUR) | set(EXPECTED_ANI)
 
 skip_winload = os.environ.get("PIXELNEKO_SKIP_WINLOAD") == "1"
-
-user32 = ctypes.WinDLL("user32", use_last_error=True)
-user32.LoadCursorFromFileW.argtypes = [wintypes.LPCWSTR]
-user32.LoadCursorFromFileW.restype = wintypes.HANDLE
-if hasattr(user32, "DestroyCursor"):
+user32 = None
+if not skip_winload and sys.platform == "win32":
+    from ctypes import wintypes
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    user32.LoadCursorFromFileW.argtypes = [wintypes.LPCWSTR]
+    user32.LoadCursorFromFileW.restype = wintypes.HANDLE
     user32.DestroyCursor.argtypes = [wintypes.HANDLE]
     user32.DestroyCursor.restype = wintypes.BOOL
 
@@ -93,7 +98,7 @@ def parse_ani(b):
 
 
 def winload(path):
-    if skip_winload:
+    if user32 is None:
         return None
     h = user32.LoadCursorFromFileW(str(path))
     err = ctypes.get_last_error()
@@ -103,67 +108,87 @@ def winload(path):
     return False, err
 
 
-ok = True
-actual_files = {p.name for p in CURDIR.glob("*") if p.is_file()}
-if actual_files != EXPECTED_FILES:
-    ok = False
-    print("BAD file set: missing", sorted(EXPECTED_FILES - actual_files),
-          "unexpected", sorted(actual_files - EXPECTED_FILES))
-
-print("== CUR files ==")
-for name in sorted(EXPECTED_CUR):
-    f = CURDIR / name
-    if not f.is_file():
+def check_dir(curdir):
+    ok = True
+    actual_files = {p.name for p in curdir.glob("*") if p.is_file()}
+    if actual_files != EXPECTED_FILES:
         ok = False
-        print("BAD missing", name)
-        continue
-    b = f.read_bytes()
-    entries = parse_cur(b)
-    sizes = [e[0] for e in entries]
-    got_hot = [(e[2], e[3]) for e in entries]
-    exp_hot = [expected_hotspot(EXPECTED_CUR[name], e[0]) for e in entries]
-    loaded = winload(f)
-    load_ok = True if loaded is None else loaded[0]
-    good = (
-        load_ok
-        and sizes == SIZES
-        and all(e[0] == e[1] for e in entries)
-        and got_hot == exp_hot
-    )
-    ok = ok and good
-    detail = "" if good else f" sizes={sizes} hotspots={got_hot} expected={exp_hot}"
-    load_txt = "skip" if loaded is None else loaded[0]
-    print(("OK " if good else "BAD"), name, f"{len(b)} bytes", "winload", load_txt,
-          "hotspot@32", got_hot[0] if got_hot else None, detail)
+        print("BAD file set: missing", sorted(EXPECTED_FILES - actual_files),
+              "unexpected", sorted(actual_files - EXPECTED_FILES))
 
-print("== ANI files ==")
-for name in sorted(EXPECTED_ANI):
-    f = CURDIR / name
-    if not f.is_file():
-        ok = False
-        print("BAD missing", name)
-        continue
-    b = f.read_bytes()
-    anih, frames = parse_ani(b)
-    loaded = winload(f)
-    load_ok = True if loaded is None else loaded[0]
-    fsizes = [[e[0] for e in parse_cur(fr)] for fr in frames]
-    fhot = [[(e[2], e[3]) for e in parse_cur(fr)] for fr in frames]
-    exp_hot = [expected_hotspot(EXPECTED_ANI[name], s) for s in ANI_SIZES]
-    good = (
-        load_ok
-        and anih is not None
-        and anih[1] == len(frames)
-        and anih[2] == len(frames)
-        and len(frames) > 1
-        and all(s == ANI_SIZES for s in fsizes)
-        and all(h == exp_hot for h in fhot)
-    )
-    ok = ok and good
-    detail = "" if good else f" framesizes={fsizes[:1]} hotspots={fhot[:1]} expected={exp_hot} anih={anih}"
-    load_txt = "skip" if loaded is None else loaded[0]
-    print(("OK " if good else "BAD"), name, f"{len(b)} bytes", "frames", len(frames),
-          "winload", load_txt, "hotspot@32", fhot[0][0] if fhot else None, detail)
+    print("== CUR files ==")
+    for name in sorted(EXPECTED_CUR):
+        f = curdir / name
+        if not f.is_file():
+            ok = False
+            print("BAD missing", name)
+            continue
+        b = f.read_bytes()
+        entries = parse_cur(b)
+        sizes = [e[0] for e in entries]
+        got_hot = [(e[2], e[3]) for e in entries]
+        exp_hot = [expected_hotspot(EXPECTED_CUR[name], e[0]) for e in entries]
+        loaded = winload(f)
+        load_ok = True if loaded is None else loaded[0]
+        good = (
+            load_ok
+            and sizes == SIZES
+            and all(e[0] == e[1] for e in entries)
+            and got_hot == exp_hot
+        )
+        ok = ok and good
+        detail = "" if good else f" sizes={sizes} hotspots={got_hot} expected={exp_hot}"
+        load_txt = "skip" if loaded is None else loaded[0]
+        print(("OK " if good else "BAD"), name, f"{len(b)} bytes", "winload", load_txt,
+              "hotspot@32", got_hot[0] if got_hot else None, detail)
 
-print("ALL OK" if ok else "FAILURES")
-sys.exit(0 if ok else 1)
+    print("== ANI files ==")
+    for name in sorted(EXPECTED_ANI):
+        f = curdir / name
+        if not f.is_file():
+            ok = False
+            print("BAD missing", name)
+            continue
+        b = f.read_bytes()
+        anih, frames = parse_ani(b)
+        loaded = winload(f)
+        load_ok = True if loaded is None else loaded[0]
+        fsizes = [[e[0] for e in parse_cur(fr)] for fr in frames]
+        fhot = [[(e[2], e[3]) for e in parse_cur(fr)] for fr in frames]
+        exp_hot = [expected_hotspot(EXPECTED_ANI[name], s) for s in ANI_SIZES]
+        good = (
+            load_ok
+            and anih is not None
+            and anih[1] == len(frames)
+            and anih[2] == len(frames)
+            and len(frames) > 1
+            and all(s == ANI_SIZES for s in fsizes)
+            and all(h == exp_hot for h in fhot)
+        )
+        ok = ok and good
+        detail = "" if good else f" framesizes={fsizes[:1]} hotspots={fhot[:1]} expected={exp_hot} anih={anih}"
+        load_txt = "skip" if loaded is None else loaded[0]
+        print(("OK " if good else "BAD"), name, f"{len(b)} bytes", "frames", len(frames),
+              "winload", load_txt, "hotspot@32", fhot[0][0] if fhot else None, detail)
+    return ok
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Validate Pixel Neko cursor files.")
+    parser.add_argument("--dir", default=str(DEFAULT_CURDIR),
+                        help="cursor directory to validate (default: repo cursors/)")
+    args = parser.parse_args(argv)
+    curdir = Path(args.dir)
+    if not curdir.is_absolute():
+        curdir = Path.cwd() / curdir
+    curdir = curdir.resolve()
+    if not curdir.is_dir():
+        print("BAD cursor directory not found:", curdir)
+        return 2
+    ok = check_dir(curdir)
+    print("ALL OK" if ok else "FAILURES")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
