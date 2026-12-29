@@ -9,19 +9,16 @@
 
 ## 主题展示
 
-每个主题上方是完整静态大图，下方是动图（浅色背景；左列“后台运行”，右列“忙”）。
+两套主题并排成两列：上方是完整静态大图，下方是浅色背景动图——**Pixel Neko** 展示「后台运行」，**Noir Neko** 展示「忙」。
 
-### Pixel Neko · 粉彩像素猫
-
-![Pixel Neko 预览](themes/pixel-neko/preview.png)
-
-![Pixel Neko 动画预览（浅色背景）](themes/pixel-neko/preview-anim.gif)
-
-### Noir Neko · 高对比像素猫
-
-![Noir Neko 预览](themes/noir-neko/preview.png)
-
-![Noir Neko 动画预览（浅色背景）](themes/noir-neko/preview-anim.gif)
+<p align="center">
+  <a href="themes/pixel-neko/preview.png"><img src="themes/pixel-neko/preview.png" width="49%" alt="Pixel Neko 完整预览" /></a>
+  <a href="themes/noir-neko/preview.png"><img src="themes/noir-neko/preview.png" width="49%" alt="Noir Neko 完整预览" /></a>
+</p>
+<p align="center">
+  <img src="themes/pixel-neko/preview-anim.gif" width="300" alt="Pixel Neko 后台运行动画（浅色背景）" />
+  <img src="themes/noir-neko/preview-anim.gif" width="300" alt="Noir Neko 忙动画（浅色背景）" />
+</p>
 
 ## 主题一览
 

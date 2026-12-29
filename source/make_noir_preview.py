@@ -111,23 +111,19 @@ def make_poster():
 
 
 def make_gif():
-    cw, ch = 390, 220
-    W, H = cw * 2, ch
-    bg_light = (247, 247, 250)  # light background only
-    f_title = font(FONT_B, 20)
-    f_sub = font(FONT_M, 13)
-    cols = [("后台运行", "AppStarting · Working", nt.make_working()),
-            ("忙", "Wait · Busy", nt.make_busy())]
+    # Noir Neko animated preview: Busy only, light background.
+    W, H = 390, 220
+    bg_light = (247, 247, 250)
+    frames = nt.make_busy()
+    cn, en = "忙", "Wait · Busy"
     out_frames = []
     for k in range(8):
         im = Image.new("RGB", (W, H), bg_light)
         d = ImageDraw.Draw(im)
-        for c, (cn, en, frames) in enumerate(cols):
-            ox = c * cw
-            big = frames[k].resize((128, 128), Image.Resampling.NEAREST)
-            im.paste(big, (ox + (cw - 128) // 2, 14), big)
-            d.text((ox + cw // 2, 166), cn, font=f_title, fill=INK, anchor="mm")
-            d.text((ox + cw // 2, 192), en, font=f_sub, fill=INK_SOFT, anchor="mm")
+        big = frames[k].resize((128, 128), Image.Resampling.NEAREST)
+        im.paste(big, ((W - 128) // 2, 14), big)
+        d.text((W // 2, 166), cn, font=font(FONT_B, 20), fill=INK, anchor="mm")
+        d.text((W // 2, 192), en, font=font(FONT_M, 13), fill=INK_SOFT, anchor="mm")
         out_frames.append(im)
     out_frames[0].save(OUT / "preview-anim.gif", save_all=True, append_images=out_frames[1:],
                        duration=95, loop=0, optimize=True)

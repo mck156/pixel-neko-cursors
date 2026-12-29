@@ -9,19 +9,16 @@ Two original pixel-art cat cursor themes for Windows, sharing one installer, hea
 
 ## Themes showcase
 
-For each theme, the full-size static preview is on top and the animated preview (light background; left column Working in Background, right column Busy) is below it.
+Both themes are shown side by side in two columns: the full static preview on top, and a light-background animation below — **Pixel Neko** shows “Working in Background”, **Noir Neko** shows “Busy”.
 
-### Pixel Neko · pastel pixel cat
-
-![Pixel Neko preview](themes/pixel-neko/preview.png)
-
-![Pixel Neko animated preview (light background)](themes/pixel-neko/preview-anim.gif)
-
-### Noir Neko · high-contrast black & white cat
-
-![Noir Neko preview](themes/noir-neko/preview.png)
-
-![Noir Neko animated preview (light background)](themes/noir-neko/preview-anim.gif)
+<p align="center">
+  <a href="themes/pixel-neko/preview.png"><img src="themes/pixel-neko/preview.png" width="49%" alt="Pixel Neko full preview" /></a>
+  <a href="themes/noir-neko/preview.png"><img src="themes/noir-neko/preview.png" width="49%" alt="Noir Neko full preview" /></a>
+</p>
+<p align="center">
+  <img src="themes/pixel-neko/preview-anim.gif" width="300" alt="Pixel Neko Working in Background animation (light background)" />
+  <img src="themes/noir-neko/preview-anim.gif" width="300" alt="Noir Neko Busy animation (light background)" />
+</p>
 
 ## Themes
 
