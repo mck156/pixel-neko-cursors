@@ -44,6 +44,8 @@ Both themes share the same roles, sizes and animation format:
 
 > All launchers live in the repository root; theme folders only hold resources (`theme.json`, `cursors/`, previews and `使用说明.txt`), no `.bat` files. The PowerShell scripts in `scripts/` are called by the root `.bat` files; you do not need to run them directly. Even if Windows hides file extensions, look for the three `.bat` files in the root.
 > Older versions (v1.0.1 and earlier development builds) kept the backup at `%LOCALAPPDATA%\PixelNeko\backup\cursors-original.reg`; the new installer migrates it automatically to `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg` without losing the original backup.
+>
+> From a terminal you can also skip the menu by passing the number: `.\install.bat 1` (Pixel Neko) or `.\install.bat 2` (Noir Neko); theme IDs such as `.\install.bat noir-neko` are accepted too. `.\install.bat` with no argument still shows the menu, and `uninstall.bat` / `status.bat` work the same way from the repository root.
 
 > **Version note** — The [Latest Release](https://github.com/mck156/pixel-neko-cursors/releases) is still **v1.0.1** (an old single-theme snapshot with `install.bat` at the repository root, no `themes/`, no Noir Neko and no `status.bat`). `main` is preparing the next version (multi-theme layout, Noir Neko and all previously unreleased changes) and has not been released yet. Use `Code → Download ZIP` for the latest state.
 
@@ -90,7 +92,7 @@ Custom accent colors are currently provided by `source\make_theme.py` (Pixel Nek
 ```powershell
 python source\make_theme.py --accent sky --out my-sky
 python source\verify.py --dir .\my-sky
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Theme pixel-neko -CursorsDir .\my-sky
+.\install.bat 1 -CursorsDir .\my-sky
 ```
 
 - `--out` is resolved against the repository root; omit it to overwrite `themes/pixel-neko/cursors` (the default pink theme).

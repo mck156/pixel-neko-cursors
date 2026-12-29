@@ -19,6 +19,7 @@
 - 工具链适配多主题：`verify.py --theme <id>`、`make_theme.py` / `make_preview.py` 输出改到 `themes/pixel-neko/`、CI 光标作业按主题矩阵校验、`test_installer.ps1` 依次安装两套主题并验证切换、重装、自检与卸载还原。README / 使用说明更新为双主题系列导航，并新增 `series-preview.png` 对比图。
 - README 与预览改版：删除“仓库结构”章节；把“重新生成与验证”更名为“开发与验证”并折叠为 `<details>`；两张主题静态海报移除底部分帧条（1440×1480）；动图改为仅浅色背景的单动画（390×220）：Pixel Neko 展示“后台运行”，Noir Neko 展示“忙”；README 中两套主题的“大图 + 动图”并排成两列展示，删除不再使用的 `series-preview.png`。
 - 安装入口与确认：根目录新增菜单式 `install.bat`（`scripts\install.ps1 -Menu`：`1` Pixel Neko / `2` Noir Neko / `0` 退出，标出当前生效项、非法输入自动重试）；`uninstall.bat` 增加 Y/N 确认（自动化可用 `-Yes` 跳过）；根目录统一为 `install.bat` / `uninstall.bat` / `status.bat`，删除各主题文件夹里的 `.bat`；主题 `theme.json` 增加 `order` / `description` 字段。
+- 简化安装命令：根目录 `install.bat` 转发参数，`.\install.bat 2` 直接切换到 Noir Neko、`.\install.bat 1` 切回 Pixel Neko，也接受 `noir-neko` / `pixel-neko` 或 `noir` / `pixel` 别名；无参数仍显示菜单。自定义配色命令简化为 `.\install.bat 1 -CursorsDir .\my-sky`；长 PowerShell 调用只保留给开发 / 自动化。
 
 ## v1.0.1 — 2026-12-29
 

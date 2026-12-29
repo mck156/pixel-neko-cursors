@@ -1,8 +1,12 @@
 ﻿<#
   Pixel Neko 系列指针主题 - 安装脚本（当前用户，无需管理员）
-  由根目录的 install.bat 调用（无参数时显示主题选择菜单）；也可以手动运行：
+  通常由根目录的 install.bat 调用：
+    .\install.bat              显示菜单（1 Pixel Neko / 2 Noir Neko / 0 退出）
+    .\install.bat 2            直接切换到 Noir Neko（也接受 noir / noir-neko）
+    .\install.bat 1            直接切换到 Pixel Neko（也接受 pixel / pink / pixel-neko）
+  也可以直接运行（开发 / 自动化）：
     powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Menu
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Theme pixel-neko
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Theme <1|2|别名|id> [-CursorsDir <目录>]
     powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -ThemeDir .\themes\noir-neko [-CursorsDir <目录>]
 #>
 param(
@@ -108,10 +112,17 @@ if ($Menu) {
   if (-not [System.IO.Path]::IsPathRooted($themeDir)) { $themeDir = Join-Path (Get-Location).Path $themeDir }
   $themeDir = [System.IO.Path]::GetFullPath($themeDir)
 } elseif (-not [string]::IsNullOrWhiteSpace($Theme)) {
-  if ($Theme -notmatch '^[a-z0-9-]+$') { throw "无效的主题 ID：$Theme" }
+  $alias = $Theme.Trim().ToLowerInvariant()
+  $aliases = @{
+    '1' = 'pixel-neko'; 'pixel' = 'pixel-neko'; 'pink' = 'pixel-neko'; 'pixel-neko' = 'pixel-neko'
+    '2' = 'noir-neko';  'noir' = 'noir-neko';  'noir-neko' = 'noir-neko'
+  }
+  if ($aliases.ContainsKey($alias)) { $Theme = $aliases[$alias] }
+  if ($Theme -notmatch '^[a-z0-9-]+$') { throw "无效的主题：$Theme（请输入 1 / 2，或 pixel-neko / noir-neko）" }
   $themeDir = Join-Path $root "themes\$Theme"
+  if (-not (Test-Path -LiteralPath $themeDir -PathType Container)) { throw "找不到主题：$Theme（请输入 1 / 2，或 pixel-neko / noir-neko）" }
 } else {
-  throw '请通过根目录的 install.bat 运行，或传入 -Menu / -Theme <id> / -ThemeDir <目录>。'
+  throw '请通过根目录的 install.bat 运行，或传入 -Menu / -Theme <1|2|别名|id> / -ThemeDir <目录>。'
 }
 $metaFile = Join-Path $themeDir 'theme.json'
 if (-not (Test-Path -LiteralPath $metaFile -PathType Leaf)) { throw "找不到主题元数据：$metaFile" }

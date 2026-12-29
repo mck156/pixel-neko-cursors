@@ -44,6 +44,8 @@
 
 > 入口都在根目录；各主题文件夹只保存资源（`theme.json`、`cursors/`、预览图和 `使用说明.txt`），不再放 `.bat`。`scripts/` 里的 PowerShell 脚本由根目录的 `.bat` 自动调用，不需要手动运行；如果系统隐藏扩展名，认准根目录的三个 `.bat` 文件即可。
 > 旧版（v1.0.1 及之前的开发版）把备份放在 `%LOCALAPPDATA%\PixelNeko\backup\cursors-original.reg`；新安装器会自动把它迁移到 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`，不会丢失原始备份。
+>
+> 终端里也可以跳过菜单直接带编号：`.\install.bat 1`（Pixel Neko）、`.\install.bat 2`（Noir Neko）；主题 ID 如 `.\install.bat noir-neko` 也认。不带参数的 `.\install.bat` 仍显示菜单；`uninstall.bat` 与 `status.bat` 同样在根目录直接运行。
 
 > **版本提示** — [Latest Release](https://github.com/mck156/pixel-neko-cursors/releases) 仍是 **v1.0.1**（旧的单主题稳定快照：根目录直接是 `install.bat`，没有 `themes/`、Noir Neko 与 `status.bat`）。`main` 正在准备下一版（多主题结构、Noir Neko 以及此前所有未发布改动），尚未发版。想用最新内容请用 `Code → Download ZIP`。
 
@@ -90,7 +92,7 @@
 ```powershell
 python source\make_theme.py --accent sky --out my-sky
 python source\verify.py --dir .\my-sky
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Theme pixel-neko -CursorsDir .\my-sky
+.\install.bat 1 -CursorsDir .\my-sky
 ```
 
 - `--out` 相对路径按仓库根目录解析；不传则写入 `themes/pixel-neko/cursors`（默认粉主题）。
