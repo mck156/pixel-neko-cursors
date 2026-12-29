@@ -22,10 +22,10 @@
 
 ## 主题一览
 
-| 主题 | 风格 | 方案名 | 安装入口 |
+| 主题 | 风格 | 方案名 | 菜单编号 |
 | --- | --- | --- | --- |
-| **Pixel Neko** | 粉彩粉 / 奶油白，圆润可爱 | `Pixel Neko` | `themes/pixel-neko/install.bat` |
-| **Noir Neko** | 黑白高对比 + 琥珀黄点睛，锐利干净 | `Noir Neko` | `themes/noir-neko/install.bat` |
+| **Pixel Neko** | 粉彩粉 / 奶油白，圆润可爱 | `Pixel Neko` | `1` |
+| **Noir Neko** | 黑白高对比 + 琥珀黄点睛，锐利干净 | `Noir Neko` | `2` |
 
 两套主题的角色、尺寸档位与动画规格一致：
 
@@ -36,13 +36,13 @@
 
 ## 快速开始
 
-1. 打开仓库根目录的 **`themes`** 文件夹。
-2. 进入想用的主题文件夹：`pixel-neko` 或 `noir-neko`。
-3. 双击里面的 **`install.bat`**。首次安装会把当前指针设置备份到 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`；之后再装另一套主题只是切换，**不会覆盖**这份原始备份。
-4. 想卸载并还原首次安装前的指针：双击任意主题文件夹里的 **`uninstall.bat`**（会清理本系列所有已安装主题的文件与方案注册）。
-5. 想确认当前生效的是哪套主题、是否被系统重置：双击任意主题文件夹里的 **`status.bat`**。
+1. 在仓库根目录双击 **`install.bat`**。
+2. 按菜单输入编号：**`1`** = Pixel Neko（粉彩像素猫），**`2`** = Noir Neko（黑白高对比像素猫），**`0`** = 退出。菜单会标出当前生效的主题；输入无效会提示重新输入。
+3. 首次安装会把当前指针设置备份到 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`；之后再选另一套只是切换，**不会覆盖**这份原始备份。
+4. 想卸载并还原首次安装前的指针：双击根目录的 **`uninstall.bat`**，输入 **Y** 确认（N 或回车取消）。它会还原原始指针，并清理本系列所有主题的文件与方案注册。
+5. 想确认当前生效的是哪套主题、是否被系统重置：双击根目录的 **`status.bat`**。
 
-> 每个主题文件夹都带有 `.bat` 入口、`theme.json`、`cursors/`、预览图和自己的 `使用说明.txt`。`scripts/` 里的 PowerShell 脚本由 `.bat` 自动调用，不需要手动运行；如果系统隐藏扩展名，认准 `.bat` 文件即可。
+> 入口都在根目录；各主题文件夹只保存资源（`theme.json`、`cursors/`、预览图和 `使用说明.txt`），不再放 `.bat`。`scripts/` 里的 PowerShell 脚本由根目录的 `.bat` 自动调用，不需要手动运行；如果系统隐藏扩展名，认准根目录的三个 `.bat` 文件即可。
 > 旧版（v1.0.1 及之前的开发版）把备份放在 `%LOCALAPPDATA%\PixelNeko\backup\cursors-original.reg`；新安装器会自动把它迁移到 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`，不会丢失原始备份。
 
 > **版本提示** — [Latest Release](https://github.com/mck156/pixel-neko-cursors/releases) 仍是 **v1.0.1**（旧的单主题稳定快照：根目录直接是 `install.bat`，没有 `themes/`、Noir Neko 与 `status.bat`）。`main` 正在准备下一版（多主题结构、Noir Neko 以及此前所有未发布改动），尚未发版。想用最新内容请用 `Code → Download ZIP`。
@@ -74,8 +74,8 @@
 ## 注意事项
 
 - **测试环境**：Windows 11 24H2（build 26100；系统版本标识为 Windows 10 IoT Enterprise LTSC 2024）。**Windows 10 未实测**：脚本只写当前用户注册表并使用标准 `.cur` / `.ani`，理论上可用，但 17 槽位方案与 `Pin` / `Person` 角色属于 Windows 11，欢迎反馈。
-- **Windows 11 设置里的“指针颜色 / 大小”只作用于系统自带光标。** 在“设置 → 辅助功能 → 鼠标指针和触控”里调整大小或颜色后，系统会把方案重置成默认光标；此时**重新运行当前主题的 `install.bat`** 即可恢复。静态文件自带 32/48/64/96/128 五档，会按显示缩放自动选合适的一档。
-- **切换主题**：直接运行另一主题文件夹里的 `install.bat`。两套主题分别安装到 `%LOCALAPPDATA%\Microsoft\Windows\Cursors\PixelNeko\` 与 `...\NoirNeko\`，并在鼠标属性的“方案”下拉框里各自注册；卸载时会一并清理。
+- **Windows 11 设置里的“指针颜色 / 大小”只作用于系统自带光标。** 在“设置 → 辅助功能 → 鼠标指针和触控”里调整大小或颜色后，系统会把方案重置成默认光标；此时**再运行一次根目录的 `install.bat` 并选择当前主题**即可恢复。静态文件自带 32/48/64/96/128 五档，会按显示缩放自动选合适的一档。
+- **切换主题**：再运行根目录的 `install.bat`，按菜单选择另一套。两套主题分别安装到 `%LOCALAPPDATA%\Microsoft\Windows\Cursors\PixelNeko\` 与 `...\NoirNeko\`，并在鼠标属性的“方案”下拉框里各自注册；卸载时会一并清理。
 - 动画帧尺寸为 32/48/64/96（Windows 的 `.ani` 每帧最多接受 4 个光标尺寸；128 需要时由系统放大）。
 - 如果文件是从浏览器 / 聊天软件下载的，Windows 可能弹出“已保护你的电脑”：点“更多信息 → 仍要运行”，或在解压后的文件夹里打开 PowerShell 执行 `Get-ChildItem -Recurse | Unblock-File`。
 
@@ -95,7 +95,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Theme
 
 - `--out` 相对路径按仓库根目录解析；不传则写入 `themes/pixel-neko/cursors`（默认粉主题）。
 - `python source\verify.py --dir <目录>` 校验生成的光标文件；`-CursorsDir` 的相对路径基于当前工作目录，不传时使用该主题文件夹里的 `cursors/`。
-- 想恢复默认：再运行一次 `themes\pixel-neko\install.bat` 即可。
+- 想恢复默认：再运行一次根目录的 `install.bat`，选择 `1` 即可。
 - **Noir Neko** 目前是固定的黑白高对比配色（白填充 + 黑描边 + 琥珀 / 青 / 灰点缀），暂不参与 `--accent` 自定义。
 
 <details>

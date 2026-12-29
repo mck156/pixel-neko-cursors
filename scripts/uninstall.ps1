@@ -1,7 +1,11 @@
 ﻿<#
   Pixel Neko 系列指针主题 - 卸载/还原脚本（当前用户，无需管理员）
   还原安装系列中任意主题之前的指针设置，并清理所有主题的光标文件与方案注册。
+  默认会先询问 Y/N 确认；传入 -Yes 可跳过确认（测试 / 自动化用）。
 #>
+param(
+  [switch]$Yes
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $themesRoot = Join-Path $root 'themes'
@@ -11,6 +15,12 @@ $legacyDataDir = Join-Path $env:LOCALAPPDATA 'PixelNeko'
 $legacyBackup = Join-Path $legacyDataDir 'backup\cursors-original.reg'
 $roleNames = @('Arrow','Help','AppStarting','Wait','Crosshair','IBeam','NWPen','No',
                'SizeNS','SizeWE','SizeNWSE','SizeNESW','SizeAll','UpArrow','Hand','Pin','Person')
+
+if (-not $Yes) {
+  $answer = Read-Host '将还原安装前的指针设置并清理本系列全部主题文件，确定继续吗？(Y/N)'
+  if ($null -eq $answer) { Write-Host '已取消。'; exit 0 }
+  if ($answer.Trim() -notmatch '(?i)^(y|yes|是)$') { Write-Host '已取消。'; exit 0 }
+}
 
 function Invoke-RegExe {
   param([string[]]$Arguments)

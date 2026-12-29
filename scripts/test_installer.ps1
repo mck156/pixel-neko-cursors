@@ -53,7 +53,7 @@ Assert-True ($themes.Count -ge 2) "expected at least two themes, found $($themes
 $anyDest = $false
 foreach ($t in $themes) { if (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA "Microsoft\Windows\Cursors\$($t.InstallDir)")) { $anyDest = $true } }
 if ($anyDest -or (Test-Path -LiteralPath $dataDir) -or (Test-Path -LiteralPath $legacyDataDir)) {
-    & $uninstallScript 2>&1 | Out-String | Out-Null
+    & $uninstallScript -Yes 2>&1 | Out-String | Out-Null
 }
 $pre = Read-RoleSnapshot
 
@@ -94,7 +94,7 @@ $st2 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $statusScript 2
 Assert-True ($LASTEXITCODE -eq 0) "status should exit 0 after reinstall -> $st2"
 
 Write-Host '== uninstall'
-$out3 = & $uninstallScript 2>&1 | Out-String
+$out3 = & $uninstallScript -Yes 2>&1 | Out-String
 if (-not $?) { throw "uninstall failed -> $out3" }
 Assert-True (-not ($out3 -match 'WARNING')) "uninstall emitted a warning -> $out3"
 $post = Read-RoleSnapshot

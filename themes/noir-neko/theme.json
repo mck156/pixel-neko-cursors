@@ -1,6 +1,8 @@
 {
   "id": "noir-neko",
   "displayName": "Noir Neko",
+  "description": "黑白高对比像素猫",
   "schemeName": "Noir Neko",
-  "installDir": "NoirNeko"
+  "installDir": "NoirNeko",
+  "order": 2
 }

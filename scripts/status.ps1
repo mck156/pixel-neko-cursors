@@ -79,7 +79,7 @@ foreach ($meta in $themes) {
 $candidates = @($results | Where-Object { $_.GoodRoles -gt 0 -or $_.SchemeMatch -or $_.DestExists })
 if ($candidates.Count -eq 0) {
   Write-Host '本系列主题未安装（或已卸载干净）。'
-  Write-Host '打开 themes 文件夹，进入想要的主题并双击其中的 install.bat 安装。'
+  Write-Host '双击根目录的 install.bat，按菜单选择主题安装。'
   exit 2
 }
 $active = $candidates | Sort-Object @{ Expression = 'GoodRoles'; Descending = $true }, @{ Expression = 'SchemeMatch'; Descending = $true } | Select-Object -First 1
@@ -110,7 +110,7 @@ Write-Host '----------------------------------------'
 
 if ($active.Missing.Count -gt 0) {
   Write-Host '结论: 光标文件不完整或安装目录缺失。'
-  Write-Host '重新运行该主题的 install.bat 可复制并修复。'
+  Write-Host '再运行根目录的 install.bat 并选择该主题可复制并修复。'
   exit 3
 }
 $warnings = @()
@@ -120,7 +120,7 @@ if ($source -ne 1) { $warnings += 'Scheme Source 不是 1，鼠标属性里的�
 if (-not $backupExists) { $warnings += '缺少安装前的原始备份（卸载将无法还原到安装前的方案）' }
 if ($warnings.Count -gt 0) {
   Write-Host ('结论: 需要重新应用 —— ' + ($warnings -join '；') + '。')
-  Write-Host '重新运行该主题的 install.bat 即可（不会覆盖已有的原始备份）。'
+  Write-Host '再运行根目录的 install.bat 并选择该主题即可（不会覆盖已有的原始备份）。'
   exit 1
 }
 Write-Host ('结论: 正常，' + [string]$meta.displayName + ' 已生效。')

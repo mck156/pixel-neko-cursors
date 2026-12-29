@@ -1,13 +1,15 @@
 ﻿<#
   Pixel Neko 系列指针主题 - 安装脚本（当前用户，无需管理员）
-  由主题文件夹里的 install.bat 调用；也可以手动运行：
+  由根目录的 install.bat 调用（无参数时显示主题选择菜单）；也可以手动运行：
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Menu
     powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Theme pixel-neko
     powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -ThemeDir .\themes\noir-neko [-CursorsDir <目录>]
 #>
 param(
   [string]$Theme = '',
   [string]$ThemeDir = '',
-  [string]$CursorsDir = ''
+  [string]$CursorsDir = '',
+  [switch]$Menu
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -46,7 +48,62 @@ function Invoke-RegExe {
   return $output
 }
 
-if (-not [string]::IsNullOrWhiteSpace($ThemeDir)) {
+function Get-ThemeList {
+  $themesRoot = Join-Path $root 'themes'
+  $list = @()
+  if (Test-Path -LiteralPath $themesRoot -PathType Container) {
+    Get-ChildItem -LiteralPath $themesRoot -Directory | ForEach-Object {
+      $mf = Join-Path $_.FullName 'theme.json'
+      if (Test-Path -LiteralPath $mf -PathType Leaf) {
+        try {
+          $m = Get-Content -LiteralPath $mf -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ([string]::IsNullOrWhiteSpace([string]$m.id) -or [string]::IsNullOrWhiteSpace([string]$m.schemeName) -or [string]::IsNullOrWhiteSpace([string]$m.installDir)) { return }
+          $order = 99
+          if ($null -ne $m.order) { $order = [int]$m.order }
+          $list += [pscustomobject]@{ Dir = $_.FullName; Meta = $m; Order = $order; Id = [string]$m.id }
+        } catch { }
+      }
+    }
+  }
+  return @($list | Sort-Object Order, Id)
+}
+
+if ($Menu) {
+  $themes = @(Get-ThemeList)
+  if ($themes.Count -eq 0) { throw 'themes 文件夹里没有可用的主题（缺少 theme.json）。' }
+  $regKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Cursors')
+  $currentScheme = ''
+  if ($null -ne $regKey) {
+    try { $currentScheme = [string]$regKey.GetValue('') } finally { $regKey.Close() }
+  }
+  $selected = $null
+  while ($true) {
+    Write-Host ''
+    Write-Host 'Pixel Neko Series 安装器'
+    Write-Host '请选择要安装 / 切换的主题：'
+    for ($i = 0; $i -lt $themes.Count; $i++) {
+      $num = $i + 1
+      $t = $themes[$i]
+      $desc = ''
+      if ($null -ne $t.Meta.description -and -not [string]::IsNullOrWhiteSpace([string]$t.Meta.description)) { $desc = ' · ' + [string]$t.Meta.description }
+      $mark = ''
+      if ($currentScheme -and $currentScheme -eq [string]$t.Meta.schemeName) { $mark = '   ← 当前生效' }
+      Write-Host ("  [" + $num + "] " + [string]$t.Meta.displayName + $desc + $mark)
+    }
+    Write-Host '  [0] 退出'
+    $choice = Read-Host '请输入编号'
+    if ($null -eq $choice) { Write-Host '未读取到输入，已取消。'; exit 1 }
+    $choice = $choice.Trim()
+    if ($choice -eq '0') { Write-Host '已取消。'; exit 0 }
+    $idx = 0
+    if ([int]::TryParse($choice, [ref]$idx) -and $idx -ge 1 -and $idx -le $themes.Count) {
+      $selected = $themes[$idx - 1]
+      break
+    }
+    Write-Host ("输入无效，请输入 0 到 " + $themes.Count + " 之间的编号。")
+  }
+  $themeDir = $selected.Dir
+} elseif (-not [string]::IsNullOrWhiteSpace($ThemeDir)) {
   $themeDir = $ThemeDir
   if (-not [System.IO.Path]::IsPathRooted($themeDir)) { $themeDir = Join-Path (Get-Location).Path $themeDir }
   $themeDir = [System.IO.Path]::GetFullPath($themeDir)
@@ -54,7 +111,7 @@ if (-not [string]::IsNullOrWhiteSpace($ThemeDir)) {
   if ($Theme -notmatch '^[a-z0-9-]+$') { throw "无效的主题 ID：$Theme" }
   $themeDir = Join-Path $root "themes\$Theme"
 } else {
-  throw '请通过主题文件夹里的 install.bat 运行，或传入 -Theme <id> / -ThemeDir <目录>。'
+  throw '请通过根目录的 install.bat 运行，或传入 -Menu / -Theme <id> / -ThemeDir <目录>。'
 }
 $metaFile = Join-Path $themeDir 'theme.json'
 if (-not (Test-Path -LiteralPath $metaFile -PathType Leaf)) { throw "找不到主题元数据：$metaFile" }
@@ -151,6 +208,6 @@ if (-not [PixelNeko.Native]::RefreshCursors()) {
 Write-Host ''
 Write-Host "$displayName 指针主题已应用！"
 Write-Host "光标文件：$dest"
-Write-Host '想切换主题：打开 themes 文件夹，进入另一主题并双击它的 install.bat。'
-Write-Host '想还原：运行任意主题文件夹里的 uninstall.bat。'
+Write-Host '想切换主题：再运行根目录的 install.bat，按菜单选择另一主题。'
+Write-Host '想还原：运行根目录的 uninstall.bat。'
 Write-Host '提示：Windows 11 设置里的“指针颜色/大小”只作用于系统自带光标；调整后若变回默认，再运行一次 install.bat 即可。'
