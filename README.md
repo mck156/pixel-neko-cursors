@@ -23,6 +23,18 @@
 - 2 个动画光标：后台运行（箭头 + 旋转点）与忙（旋转环 + 中心猫脸），各 8 帧，动画帧 4 档尺寸 32 / 48 / 64 / 96 px。
 - 零第三方素材：所有像素画均为原创。
 
+## 动画预览
+
+两张动图上排为浅色背景、下排为深色背景；左列是“后台运行”，右列是“忙”。
+
+**Pixel Neko**
+
+![Pixel Neko 动画预览](themes/pixel-neko/preview-anim.gif)
+
+**Noir Neko**
+
+![Noir Neko 动画预览](themes/noir-neko/preview-anim.gif)
+
 ## 快速开始
 
 1. 打开仓库根目录的 **`themes`** 文件夹。
@@ -87,7 +99,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Theme
 - 想恢复默认：再运行一次 `themes\pixel-neko\install.bat` 即可。
 - **Noir Neko** 目前是固定的黑白高对比配色（白填充 + 黑描边 + 琥珀 / 青 / 灰点缀），暂不参与 `--accent` 自定义。
 
-## 重新生成与验证
+<details>
+<summary><strong>开发与验证</strong>（想重新生成光标或改代码时点开）</summary>
 
 需要 Python 3 和 Pillow（已验证版本 `pillow==12.3.0`；预览图另需 Windows 自带的微软雅黑与 Consolas 字体）。
 
@@ -102,37 +115,9 @@ python source\verify.py --theme noir-neko
 python source\package_release.py    # 按 git ls-files 生成 dist\PixelNeko-Cursors.zip
 ```
 
-`scripts\test_installer.ps1` 会在当前账户里真实执行多主题冒烟测试：依次安装每套主题（验证切换时备份不变）、带 `-CursorsDir` 重装、状态自检，最后卸载并逐项还原（会临时改指针并在结束时还原，建议只在测试机或专用账户上跑）。`python source\verify.py` 与 `scripts\test_installer.ps1` 都可以直接接入任意 CI；仓库自带工作流在 push / PR 时运行（仅改 `**.md` 或 `LICENSE.txt` 的纯文档提交会被忽略），光标作业按主题矩阵分别校验。
+`scripts\test_installer.ps1` 会在当前账户里真实执行多主题冒烟测试：安装每套主题（验证切换时备份不变）、带 `-CursorsDir` 重装、状态自检，最后卸载并逐项还原（会临时改指针，建议只在测试机或专用账户上跑）。`verify.py` 与冒烟测试都可接入任意 CI；仓库自带工作流会在 push / PR 时于 `windows-latest` 上分别校验两套主题（纯文档提交会被忽略）。
 
-## 仓库结构
-
-```
-.
-├─ README.md                      # 中文说明（本文件）
-├─ README.en.md                   # English README
-├─ series-preview.png             # 两套主题对比图
-├─ 使用说明.txt                   # 纯文本快速上手
-├─ CHANGELOG.md / LICENSE.txt
-├─ themes/
-│  ├─ pixel-neko/                 # Pixel Neko · 粉彩像素猫
-│  │  ├─ theme.json               # 主题元数据（id / 名称 / 方案名 / 安装目录）
-│  │  ├─ install.bat / uninstall.bat / status.bat
-│  │  ├─ 使用说明.txt
-│  │  ├─ cursors/                 # 17 个 .cur / .ani
-│  │  └─ preview.png / preview-anim.gif
-│  └─ noir-neko/                  # Noir Neko · 黑白高对比像素猫
-│     └─ …（同上结构）
-├─ scripts/                       # 共享 PowerShell 脚本（由主题 .bat 调用）
-│  ├─ install.ps1                 # -Theme <id> | -ThemeDir <目录> [-CursorsDir <目录>]
-│  ├─ uninstall.ps1               # 还原本系列首次安装前的指针并清理所有主题文件
-│  ├─ status.ps1                  # 状态自检（识别当前生效主题）
-│  └─ test_installer.ps1          # 多主题冒烟测试
-└─ source/                        # Python 生成器、校验与打包工具
-   ├─ make_theme.py / make_preview.py           # Pixel Neko
-   ├─ make_noir_theme.py / make_noir_preview.py # Noir Neko
-   ├─ verify.py                   # --theme <id> 或 --dir <目录>
-   └─ package_release.py          # 按 git ls-files 打 Release 压缩包
-```
+</details>
 
 ## 更新记录与许可
 

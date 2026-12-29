@@ -23,6 +23,18 @@ Both themes share the same roles, sizes and animation format:
 - 2 animated cursors: Working in Background (arrow + spinner) and Busy (ring + cat face), 8 frames each, at 4 native sizes 32 / 48 / 64 / 96 px.
 - No third-party artwork: all pixel art is original.
 
+## Animation previews
+
+Both GIFs show a light background on the top row and a dark background on the bottom row; the left column is Working in Background and the right column is Busy.
+
+**Pixel Neko**
+
+![Pixel Neko animated preview](themes/pixel-neko/preview-anim.gif)
+
+**Noir Neko**
+
+![Noir Neko animated preview](themes/noir-neko/preview-anim.gif)
+
 ## Quick start
 
 1. Open the **`themes`** folder in the repository root.
@@ -87,7 +99,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Theme
 - To go back to the default: run `themes\pixel-neko\install.bat` again.
 - **Noir Neko** currently uses a fixed high-contrast palette (white fill + black outline + amber / cyan / grey accents) and does not take `--accent` yet.
 
-## Regenerate & Verify
+<details>
+<summary><strong>Development &amp; verification</strong> (expand to regenerate the cursors or change code)</summary>
 
 Requires Python 3 and Pillow (`pillow==12.3.0` is the tested version; preview generation additionally needs the Microsoft YaHei and Consolas fonts shipped with Windows).
 
@@ -102,37 +115,9 @@ python source\verify.py --theme noir-neko
 python source\package_release.py    # build dist\PixelNeko-Cursors.zip from git ls-files
 ```
 
-`scripts\test_installer.ps1` performs a real multi-theme smoke test in the current account: it installs every theme (checking the backup stays identical while switching), reinstalls with an explicit `-CursorsDir`, runs the status check, then uninstalls and restores everything (it temporarily changes cursors and restores them; run it only on a test machine or dedicated account). Both `python source\verify.py` and `scripts\test_installer.ps1` can be plugged into any CI; the bundled workflow runs on push / PR (pure documentation commits touching only `**.md` or `LICENSE.txt` are skipped) and validates cursor sets in a per-theme matrix.
+`scripts\test_installer.ps1` performs a real multi-theme smoke test in the current account: it installs every theme (checking the backup stays identical while switching), reinstalls with an explicit `-CursorsDir`, runs the status check, then uninstalls and restores everything (it temporarily changes cursors; run it only on a test machine or dedicated account). Both `verify.py` and the smoke test plug into any CI; the bundled workflow validates both themes on `windows-latest` for every push / PR (pure documentation commits are skipped).
 
-## Repository layout
-
-```
-.
-├─ README.md                      # Chinese README
-├─ README.en.md                   # English README (this file)
-├─ series-preview.png             # side-by-side preview of both themes
-├─ 使用说明.txt                   # plain-text quick start
-├─ CHANGELOG.md / LICENSE.txt
-├─ themes/
-│  ├─ pixel-neko/                 # Pixel Neko · pastel pixel cat
-│  │  ├─ theme.json               # metadata (id / display name / scheme / install dir)
-│  │  ├─ install.bat / uninstall.bat / status.bat
-│  │  ├─ 使用说明.txt
-│  │  ├─ cursors/                 # 17 .cur / .ani files
-│  │  └─ preview.png / preview-anim.gif
-│  └─ noir-neko/                  # Noir Neko · high-contrast black & white cat
-│     └─ … (same layout)
-├─ scripts/                       # shared PowerShell scripts (called by theme .bat files)
-│  ├─ install.ps1                 # -Theme <id> | -ThemeDir <dir> [-CursorsDir <dir>]
-│  ├─ uninstall.ps1               # restore the pre-series cursors and clean up all themes
-│  ├─ status.ps1                  # health check (detects the active theme)
-│  └─ test_installer.ps1          # multi-theme smoke test
-└─ source/                        # Python generators, validator and packaging tool
-   ├─ make_theme.py / make_preview.py           # Pixel Neko
-   ├─ make_noir_theme.py / make_noir_preview.py # Noir Neko
-   ├─ verify.py                   # --theme <id> or --dir <folder>
-   └─ package_release.py          # build the release zip from git ls-files
-```
+</details>
 
 ## Changelog & License
 

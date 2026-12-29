@@ -100,7 +100,7 @@ def draw_grid(img, d, top, dark):
 
 
 def make_poster():
-    W, H = 1440, 1704
+    W, H = 1440, 1480
     img = Image.new("RGBA", (W, H), (247, 241, 245, 255))
     d = ImageDraw.Draw(img)
     # subtle top blush strip
@@ -114,24 +114,6 @@ def make_poster():
 
     draw_grid(img, d, 170, dark=False)
     draw_grid(img, d, 804, dark=True)
-
-    # filmstrip panel
-    top = 1438
-    x0, w, h = 48, 1344, 196
-    panel(d, (x0, top, x0 + w, top + h), 26, (255, 255, 255))
-    d.text((x0 + 26, top + 20), "动画帧预览", font=font(FONT_B, 22), fill=INK)
-    d.text((x0 + w - 26, top + 26), "8 帧循环 · Working ≈ 83 ms/帧 · Busy ≈ 67 ms/帧",
-           font=font(FONT, 15), fill=INK_SOFT, anchor="ra")
-    f_lab = font(FONT_B, 16)
-    f_sub = font(FONT_M, 13)
-    rows = [("后台运行", "AppStarting / Working", mt.make_working()),
-            ("忙", "Wait / Busy", mt.make_busy())]
-    for r, (cn, en, frames) in enumerate(rows):
-        ry = top + 62 + r * 62
-        d.text((x0 + 28, ry + 4), cn, font=f_lab, fill=INK)
-        d.text((x0 + 28, ry + 28), en, font=f_sub, fill=INK_SOFT)
-        for k, fr in enumerate(frames):
-            paste_scaled(img, fr, 52, x0 + 300 + k * 58, ry + 2)
 
     d.text((W // 2, H - 34), "原创像素画 · 可自由使用与修改 · 安装方法见 README.md",
            font=font(FONT, 15), fill=(160, 138, 158), anchor="mm")
