@@ -9,6 +9,8 @@
 - 新功能：**自定义主色配色**。`python source/make_theme.py --accent "#58C4DD" --out my-sky` 可按任意主色重新生成整套光标并自动派生高光、深色与动画渐变；`install.ps1 -CursorsDir <目录>`（`install.bat` 也会转发参数）可从自定义目录安装，无需覆盖仓库默认的 `cursors/`。
 - 增强：`source/verify.py --dir <目录>` 可校验任意生成目录；在非 Windows 平台不再因导入 `ctypes.WinDLL` 而报错（自动跳过 WinAPI 加载检查）。
 - 文案修正：README 与预览图把 Windows 11 中文界面里的“个人选择”误写为“人物选择”，已更正；安装器冒烟测试覆盖了 `-CursorsDir` 安装路径。
+- 新功能：**状态自检** `status.ps1` / `status.bat` —— 检查光标文件完整性、方案名与 `Scheme Source`、17 个角色是否仍指向主题、原始备份是否存在；退出码 `0` 正常 / `1` 需要重新应用 / `2` 未安装 / `3` 文件缺失。安装器冒烟测试在安装后断言退出码 0、卸载后断言退出码 2。
+- 增强：`make_theme.py --accent` 也支持预设名 `pink` / `sky` / `mint` / `lemon` / `lavender`，与对应 `#RRGGBB` 的生成结果逐字节一致。
 
 ## v1.0.1 — 2026-12-29
 

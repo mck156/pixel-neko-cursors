@@ -75,6 +75,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 如果不想运行脚本：把 `cursors` 文件夹复制到一个固定位置，打开 **控制面板 → 鼠标 → 指针**，在“自定义”列表里逐个选择角色 → “浏览”并选用上表对应文件，最后点“应用”。如果之前运行过安装脚本，“方案”下拉框里还会有 **Pixel Neko** 可直接选择（重新打开对话框即可看到）。建议勾选“启用指针阴影”。
 
+### 状态自检 / Status check
+
+双击 **`status.bat`**（或运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\status.ps1`）会检查：
+
+- 17 个光标文件是否完整
+- 注册表方案名与 `Scheme Source` 是否正确（是否为 **Pixel Neko**）
+- 17 个指针角色是否仍指向本主题（可发现被 Windows 设置重置的情况）
+- 是否有安装前的原始备份
+
+退出码：`0` 正常、`1` 需要重新应用（例如被系统重置）、`2` 未安装、`3` 光标文件缺失。需要重新应用时运行 `install.bat` 即可，已有备份不会被覆盖。
+
 ## 注意事项 / Notes
 
 - **测试环境**：Windows 11 24H2（版本标识 Windows 10 IoT Enterprise LTSC 2024，build 26100）。
@@ -106,7 +117,7 @@ python source\verify.py --dir .\my-sky
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -CursorsDir .\my-sky
 ```
 
-- `--accent` 接受任意 `#RRGGBB`（也支持 3 位简写），脚本会自动派生高光色、鼻尖/禁用符号的深色以及动画渐变；不传则生成原始粉色主题。
+- `--accent` 接受任意 `#RRGGBB`（也支持 3 位简写），或内置预设名 `pink` / `sky` / `mint` / `lemon` / `lavender`；脚本会自动派生高光色、鼻尖/禁用符号的深色以及动画渐变，不传则生成原始粉色主题。
 - `--out` 相对路径按仓库根目录解析；不传则写入仓库的 `cursors/`（默认主题）。生成到 `my-sky` 这类目录后，可用 `verify.py --dir` 校验，再用 `install.ps1 -CursorsDir` 安装（`-CursorsDir` 的相对路径基于当前工作目录）。`install.bat -CursorsDir .\my-sky` 同样可用（双击时等价于无参数）。
 - 卸载、原指针备份、方案名与默认主题完全一致；想回到默认配色，直接再运行一次 `install.bat` 覆盖回默认 `cursors/` 即可。
 
@@ -116,6 +127,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -CursorsDir .\
 .
 ├─ install.bat / install.ps1      # 双击安装 / per-user installer
 ├─ uninstall.bat / uninstall.ps1  # 双击卸载还原 / restore previous cursors
+├─ status.bat / status.ps1        # 状态自检 / health check
 ├─ cursors/                       # 17 个 .cur / .ani 光标文件
 ├─ preview.png                    # 浅色 + 深色 + 动画帧预览
 ├─ preview-anim.gif               # 动图预览

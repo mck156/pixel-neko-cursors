@@ -29,6 +29,13 @@ COL = {
     "4": (255, 240, 247, 255),
 }
 DEFAULT_ACCENT = "#FF7EB6"
+PRESETS = {
+    "pink": "#FF7EB6",
+    "sky": "#58C4DD",
+    "mint": "#5BD6A0",
+    "lemon": "#FFC94D",
+    "lavender": "#B18CFF",
+}
 DEFAULT_COL = {k: v for k, v in COL.items()}
 TRAIL = ["Y", "P", "P", "p", "1", "2", "3", "4"]
 
@@ -58,6 +65,9 @@ def configure_palette(accent=None):
     COL.update(DEFAULT_COL)
     if accent is None:
         return DEFAULT_ACCENT
+    name = str(accent).strip().lower()
+    if name in PRESETS:
+        accent = PRESETS[name]
     rgb = _parse_hex(accent)
     if rgb == DEFAULT_COL["P"][:3]:
         return DEFAULT_ACCENT
@@ -461,8 +471,9 @@ def build_ani(name, frame_curs, jif=5):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Generate the Pixel Neko cursor files.")
-    parser.add_argument("--accent", metavar="HEX",
-                        help="accent color for the main shapes, e.g. #58C4DD (default: theme pink #FF7EB6)")
+    parser.add_argument("--accent", metavar="HEX|NAME",
+                        help="accent color for the main shapes: #RRGGBB or preset name "
+                             "(pink, sky, mint, lemon, lavender; default: pink #FF7EB6)")
     parser.add_argument("--out", metavar="DIR",
                         help="output directory (default: repo cursors/); relative paths resolve against the repo root")
     args = parser.parse_args(argv)

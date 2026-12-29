@@ -66,6 +66,10 @@ $k.Close(); $schemes.Close()
 Assert-True ((Get-ChildItem -LiteralPath $dest -File | Measure-Object).Count -eq 17) '17 cursor files installed'
 Assert-True (Test-Path -LiteralPath $backup -PathType Leaf) 'backup .reg exists'
 
+Write-Host '== status.ps1 (healthy)'
+$statusOut = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'status.ps1') 2>&1 | Out-String
+Assert-True ($LASTEXITCODE -eq 0) "status.ps1 should exit 0 after install -> $statusOut"
+
 Write-Host '== install.ps1 again with explicit -CursorsDir (backup must not be overwritten)'
 $hashBefore = (Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash
 $out2 = & $installScript -CursorsDir (Join-Path $root 'cursors') 2>&1 | Out-String; if (-not $?) { throw "install with -CursorsDir failed -> $out2" }
@@ -87,5 +91,9 @@ if ($null -ne $schemes) {
 $k.Close()
 Assert-True (-not (Test-Path -LiteralPath $dest)) 'installed cursor folder removed'
 Assert-True (-not (Test-Path -LiteralPath $data)) 'backup data folder removed'
+
+Write-Host '== status.ps1 (not installed)'
+$statusOut2 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'status.ps1') 2>&1 | Out-String
+Assert-True ($LASTEXITCODE -eq 2) "status.ps1 should exit 2 after uninstall -> $statusOut2"
 
 Write-Host 'INSTALLER SMOKE TEST PASSED'
