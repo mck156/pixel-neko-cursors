@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Generated intermediates
+source/frames/
+
+# Local test / OS cruft
+.it/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
