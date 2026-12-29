@@ -145,25 +145,27 @@ def make_gif():
     bg_light, bg_dark = (251, 247, 250), (34, 30, 42)
     f_title = font(FONT_B, 20)
     f_sub = font(FONT_M, 13)
-    rows = [("后台运行", "AppStarting · Working", mt.make_working()),
+    f_tag = font(FONT, 13)
+    # columns = cursor, rows = light / dark background (matches the labels)
+    cols = [("后台运行", "AppStarting · Working", mt.make_working()),
             ("忙", "Wait · Busy", mt.make_busy())]
     out_frames = []
     for k in range(8):
         im = Image.new("RGB", (W, H), bg_light)
         d = ImageDraw.Draw(im)
         d.rectangle((0, ch, W, H), fill=bg_dark)
-        for r, (cn, en, frames) in enumerate(rows):
-            for c in range(2):
+        for c, (cn, en, frames) in enumerate(cols):
+            for r in range(2):
+                dark = (r == 1)
                 ox = c * cw
                 oy = r * ch
-                dark = (c == 1)
                 col_main = (250, 240, 246) if dark else INK
                 col_sub = (178, 160, 182) if dark else INK_SOFT
                 big = frames[k].resize((128, 128), Image.Resampling.NEAREST)
                 im.paste(big, (ox + (cw - 128) // 2, oy + 14), big)
                 d.text((ox + cw // 2, oy + 166), cn, font=f_title, fill=col_main, anchor="mm")
                 d.text((ox + cw // 2, oy + 192), en, font=f_sub, fill=col_sub, anchor="mm")
-                d.text((ox + 14, oy + 12), "浅色" if not dark else "深色", font=font(FONT, 13), fill=col_sub)
+                d.text((ox + 14, oy + 12), "深色" if dark else "浅色", font=f_tag, fill=col_sub)
         out_frames.append(im)
     out_frames[0].save(ROOT / "preview-anim.gif", save_all=True, append_images=out_frames[1:],
                        duration=95, loop=0, optimize=True)
