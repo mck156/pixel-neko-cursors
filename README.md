@@ -47,7 +47,7 @@
 .\install.bat cyber-neko # 也接受主题 ID 或别名（pixel / noir / cyber / vapor）
 ```
 
-- **下载**：在仓库页面点 `Code → Download ZIP` 或 `git clone`。Releases 里的 v1.0.1 是较早的单主题版本，不包含 Noir Neko 与多主题安装器。
+- **下载**：从 [Releases](https://github.com/mck156/pixel-neko-cursors/releases) 下载最新版 **v1.0.2** 的 `PixelNeko-Cursors.zip`（包含全部四套主题与安装器），或者在仓库页面点 `Code → Download ZIP` / `git clone`。
 - **备份**：首次安装会把当前指针设置保存到 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`；之后切换主题不会覆盖它。旧版本保存在 `%LOCALAPPDATA%\PixelNeko` 下的备份会自动迁移。
 - **卸载**：双击根目录的 `uninstall.bat`，按提示输入 `Y` 确认（`N` 或回车取消）。会还原首次安装前的指针，并清理两套主题的文件与方案注册。
 - **状态**：双击根目录的 `status.bat`，查看当前生效的主题，以及光标文件、原始备份是否完整。

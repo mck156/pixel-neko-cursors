@@ -1,6 +1,6 @@
 # 更新记录 / Changelog
 
-## 未发布 / Unreleased
+## v1.0.2 — 2026-12-29
 
 - 新增 GitHub Actions 工作流 `.github/workflows/verify.yml`：在 `windows-latest` 上检查光标的可复现生成、结构/热点/WinAPI 加载，并运行安装器冒烟测试。
 - CI 升级到 `actions/checkout@v7` 与 `actions/setup-python@v7`（Node 24），消除 Node 20 弃用警告。

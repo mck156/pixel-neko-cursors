@@ -47,7 +47,7 @@ The active theme is marked in the menu. To switch, run `install.bat` again and p
 .\install.bat cyber-neko # theme IDs and aliases (pixel / noir / cyber / vapor) also work
 ```
 
-- **Download**: use `Code → Download ZIP` on the repository page or `git clone`. The v1.0.1 Release is an older single-theme snapshot without Noir Neko or the multi-theme installer.
+- **Download**: get **v1.0.2** `PixelNeko-Cursors.zip` from [Releases](https://github.com/mck156/pixel-neko-cursors/releases) (all four themes and the installer are included), or use `Code → Download ZIP` / `git clone` on the repository page.
 - **Backup**: the first install saves your current cursors to `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`; switching themes never overwrites it. A backup saved by older versions under `%LOCALAPPDATA%\PixelNeko` is migrated automatically.
 - **Uninstall**: double-click `uninstall.bat` in the repository root and confirm with `Y` (`N` or Enter cancels). It restores the cursors from before the first install and removes both themes' files and scheme registrations.
 - **Status**: double-click `status.bat` in the repository root to see the active theme and whether cursor files and the original backup are intact.
