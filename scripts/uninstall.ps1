@@ -8,13 +8,14 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$themesRoot = Join-Path $root 'themes'
-$dataDir = Join-Path $env:LOCALAPPDATA 'PixelNekoSeries'
-$backupFile = Join-Path $dataDir 'backup\cursors-original.reg'
-$legacyDataDir = Join-Path $env:LOCALAPPDATA 'PixelNeko'
-$legacyBackup = Join-Path $legacyDataDir 'backup\cursors-original.reg'
-$roleNames = @('Arrow','Help','AppStarting','Wait','Crosshair','IBeam','NWPen','No',
-               'SizeNS','SizeWE','SizeNWSE','SizeNESW','SizeAll','UpArrow','Hand','Pin','Person')
+. (Join-Path $PSScriptRoot 'common.ps1')
+$roles = Get-CursorRoleMap
+$roleNames = @($roles.Keys)
+$seriesPaths = Get-SeriesPaths
+$dataDir = $seriesPaths.DataDir
+$backupFile = $seriesPaths.BackupFile
+$legacyDataDir = $seriesPaths.LegacyDataDir
+$legacyBackup = $seriesPaths.LegacyBackupFile
 
 if (-not $Yes) {
   $answer = Read-Host '将还原安装前的指针设置并清理本系列全部主题文件，确定继续吗？(Y/N)'
@@ -22,33 +23,8 @@ if (-not $Yes) {
   if ($answer.Trim() -notmatch '(?i)^(y|yes|是)$') { Write-Host '已取消。'; exit 0 }
 }
 
-function Invoke-RegExe {
-  param([string[]]$Arguments)
-  $prevEap = $ErrorActionPreference
-  $ErrorActionPreference = 'Continue'
-  try {
-    $output = & reg.exe @Arguments 2>&1 | ForEach-Object { "$_" }
-    $exitCode = $LASTEXITCODE
-  } finally {
-    $ErrorActionPreference = $prevEap
-  }
-  if ($exitCode -ne 0) { throw ($output -join ' ') }
-  return $output
-}
-
 # 发现仓库里的所有主题
-$themes = @()
-if (Test-Path -LiteralPath $themesRoot -PathType Container) {
-  Get-ChildItem -LiteralPath $themesRoot -Directory | ForEach-Object {
-    $mf = Join-Path $_.FullName 'theme.json'
-    if (Test-Path -LiteralPath $mf -PathType Leaf) {
-      try {
-        $meta = Get-Content -LiteralPath $mf -Raw -Encoding UTF8 | ConvertFrom-Json
-        if ($meta.installDir -and $meta.schemeName) { $themes += $meta }
-      } catch { }
-    }
-  }
-}
+$themes = @(Get-ThemeCatalog -RootPath $root | ForEach-Object { $_.Meta })
 
 # 1. 先清掉本系列写入的角色值（指向任一主题的目标目录），再删方案名
 try {
@@ -90,22 +66,7 @@ if ($null -ne $restoreFile) {
 }
 
 # 3. 立即刷新指针
-$signature = @'
-using System;
-using System.Runtime.InteropServices;
-namespace PixelNeko {
-  public static class Native {
-    [DllImport("user32.dll", SetLastError = true)]
-    public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);
-    public static bool RefreshCursors() {
-      if (SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0x0002)) return true;
-      return SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0x0000);
-    }
-  }
-}
-'@
-if (-not ('PixelNeko.Native' -as [type])) { Add-Type -TypeDefinition $signature }
-if (-not [PixelNeko.Native]::RefreshCursors()) {
+if (-not (Invoke-CursorRefresh)) {
   Write-Warning '已恢复注册表设置，但立即刷新指针失败；注销或重启后会生效。'
 }
 

@@ -51,7 +51,7 @@
 ```
 
 - **下载**：从 [Releases](https://github.com/mck156/pixel-neko-cursors/releases) 下载 **v1.0.2** 的 `PixelNeko-Cursors.zip`（四套主题与安装器；该版本仍带预生成光标文件，也没有 Pixel Neko 的 20 色选择），或者在仓库页面点 `Code → Download ZIP` / `git clone`（`main` 为纯脚本安装版：不含预生成光标，安装时现场生成，含 20 色选择）。
-- **发布包内容**：`source/package_release.py` 生成的运行包只含安装所需文件：3 个 `.bat` 入口、运行脚本、四套主题的模板与元数据、根目录使用说明和许可（18 个文件），不含预览图、美术源码、测试与 CI；这些都在 GitHub 仓库里。需要完整源码时用仓库的 Code → Download ZIP / git clone。
+- **发布包内容**：`source/package_release.py` 生成的运行包只含安装所需文件：3 个 `.bat` 入口、运行脚本、四套主题的模板与元数据、根目录使用说明和许可（19 个文件），不含预览图、美术源码、测试与 CI；这些都在 GitHub 仓库里。需要完整源码时用仓库的 Code → Download ZIP / git clone。
 - **备份**：首次安装会把当前指针设置保存到 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`；之后切换主题不会覆盖它。旧版本保存在 `%LOCALAPPDATA%\PixelNeko` 下的备份会自动迁移。
 - **卸载**：双击根目录的 `uninstall.bat`，按提示输入 `Y` 确认（`N` 或回车取消）。会还原首次安装前的指针，并清理全部主题的文件、方案注册与配色状态。
 - **状态**：双击根目录的 `status.bat`，查看当前生效的主题、Pixel Neko 的当前配色，以及光标文件、原始备份是否完整。

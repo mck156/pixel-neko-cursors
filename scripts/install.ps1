@@ -21,116 +21,20 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-
-$roles = [ordered]@{
-  'Arrow'       = 'neko_arrow.cur'
-  'Help'        = 'neko_help.cur'
-  'AppStarting' = 'neko_working.ani'
-  'Wait'        = 'neko_busy.ani'
-  'Crosshair'   = 'neko_crosshair.cur'
-  'IBeam'       = 'neko_ibeam.cur'
-  'NWPen'       = 'neko_pen.cur'
-  'No'          = 'neko_unavailable.cur'
-  'SizeNS'      = 'neko_ns.cur'
-  'SizeWE'      = 'neko_we.cur'
-  'SizeNWSE'    = 'neko_nwse.cur'
-  'SizeNESW'    = 'neko_nesw.cur'
-  'SizeAll'     = 'neko_move.cur'
-  'UpArrow'     = 'neko_up.cur'
-  'Hand'        = 'neko_hand.cur'
-  'Pin'         = 'neko_pin.cur'
-  'Person'      = 'neko_person.cur'
-}
-
-function Invoke-RegExe {
-  param([string[]]$Arguments)
-  $prevEap = $ErrorActionPreference
-  $ErrorActionPreference = 'Continue'
-  try {
-    $output = & reg.exe @Arguments 2>&1 | ForEach-Object { "$_" }
-    $exitCode = $LASTEXITCODE
-  } finally {
-    $ErrorActionPreference = $prevEap
-  }
-  if ($exitCode -ne 0) { throw ($output -join ' ') }
-  return $output
-}
-
-function Get-ThemeList {
-  $themesRoot = Join-Path $root 'themes'
-  $list = @()
-  if (Test-Path -LiteralPath $themesRoot -PathType Container) {
-    Get-ChildItem -LiteralPath $themesRoot -Directory | ForEach-Object {
-      $mf = Join-Path $_.FullName 'theme.json'
-      if (Test-Path -LiteralPath $mf -PathType Leaf) {
-        try {
-          $m = Get-Content -LiteralPath $mf -Raw -Encoding UTF8 | ConvertFrom-Json
-          if ([string]::IsNullOrWhiteSpace([string]$m.id) -or [string]::IsNullOrWhiteSpace([string]$m.schemeName) -or [string]::IsNullOrWhiteSpace([string]$m.installDir)) { return }
-          $order = 99
-          if ($null -ne $m.order) { $order = [int]$m.order }
-          $list += [pscustomobject]@{ Dir = $_.FullName; Meta = $m; Order = $order; Id = [string]$m.id }
-        } catch { }
-      }
-    }
-  }
-  return @($list | Sort-Object Order, Id)
-}
-
-function Get-ColorwayList {
-  param($Meta)
-  if ($null -eq $Meta.colorways) { return @() }
-  return @($Meta.colorways)
-}
-
-function Get-DefaultColorway {
-  param($Meta)
-  $list = @(Get-ColorwayList $Meta)
-  foreach ($c in $list) { if ($c.default -eq $true) { return $c } }
-  if ($list.Count -gt 0) { return $list[0] }
-  return $null
-}
-
-function Resolve-Colorway {
-  param($Meta, [string]$Value)
-  $list = @(Get-ColorwayList $Meta)
-  $v = $Value.Trim()
-  if ([string]::IsNullOrWhiteSpace($v)) { return Get-DefaultColorway $Meta }
-  $idx = 0
-  if ([int]::TryParse($v, [ref]$idx)) {
-    if ($idx -ge 1 -and $idx -le $list.Count) { return $list[$idx - 1] }
-    return $null
-  }
-  foreach ($c in $list) {
-    if (([string]$c.id).ToLowerInvariant() -eq $v.ToLowerInvariant() -or ([string]$c.name) -eq $v) { return $c }
-  }
-  return $null
-}
-
-function Get-ColorwayHint {
-  param($Meta)
-  $list = @(Get-ColorwayList $Meta)
-  $parts = @()
-  for ($i = 0; $i -lt $list.Count; $i++) { $parts += ("" + ($i + 1) + "=" + [string]$list[$i].id) }
-  return ($parts -join '，')
-}
-
-function Get-SavedState {
-  $p = Join-Path $env:LOCALAPPDATA 'PixelNekoSeries\state.json'
-  if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { return $null }
-  try { return (Get-Content -LiteralPath $p -Raw -Encoding UTF8 | ConvertFrom-Json) } catch { return $null }
-}
+. (Join-Path $PSScriptRoot 'common.ps1')
+$roles = Get-CursorRoleMap
 
 $chosenColorway = $null
 
 if ($Menu) {
-  $themes = @(Get-ThemeList)
+  $themes = @(Get-ThemeCatalog -RootPath $root)
   if ($themes.Count -eq 0) { throw 'themes 文件夹里没有可用的主题（缺少 theme.json）。' }
   $regKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Cursors')
   $currentScheme = ''
   if ($null -ne $regKey) {
     try { $currentScheme = [string]$regKey.GetValue('') } finally { $regKey.Close() }
   }
-  $savedState = Get-SavedState
+  $savedState = Get-SeriesState
   $selected = $null
   while ($true) {
     Write-Host ''
@@ -275,9 +179,12 @@ if ($useTemplate) {
 }
 
 $dest = Join-Path $env:LOCALAPPDATA "Microsoft\Windows\Cursors\$installDirName"
-$dataDir = Join-Path $env:LOCALAPPDATA 'PixelNekoSeries'
-$backupDir = Join-Path $dataDir 'backup'
-$backupFile = Join-Path $backupDir 'cursors-original.reg'
+$seriesPaths = Get-SeriesPaths
+$dataDir = $seriesPaths.DataDir
+$backupDir = $seriesPaths.BackupDir
+$backupFile = $seriesPaths.BackupFile
+$legacyDataDir = $seriesPaths.LegacyDataDir
+$legacyBackup = $seriesPaths.LegacyBackupFile
 $legacyDataDir = Join-Path $env:LOCALAPPDATA 'PixelNeko'
 $legacyBackup = Join-Path $legacyDataDir 'backup\cursors-original.reg'
 
@@ -366,25 +273,10 @@ $stateObj = [ordered]@{
   updatedAt = (Get-Date).ToString('o')
 }
 $stateJson = $stateObj | ConvertTo-Json
-[System.IO.File]::WriteAllText((Join-Path $dataDir 'state.json'), $stateJson, (New-Object System.Text.UTF8Encoding($false)))
+[System.IO.File]::WriteAllText($seriesPaths.StateFile, $stateJson, (New-Object System.Text.UTF8Encoding($false)))
 
 # 5. 让系统立即重新加载指针
-$signature = @'
-using System;
-using System.Runtime.InteropServices;
-namespace PixelNeko {
-  public static class Native {
-    [DllImport("user32.dll", SetLastError = true)]
-    public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);
-    public static bool RefreshCursors() {
-      if (SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0x0002)) return true;
-      return SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0x0000);
-    }
-  }
-}
-'@
-if (-not ('PixelNeko.Native' -as [type])) { Add-Type -TypeDefinition $signature }
-if (-not [PixelNeko.Native]::RefreshCursors()) {
+if (-not (Invoke-CursorRefresh)) {
   Write-Warning '已写入设置，但立即刷新指针失败；注销或重启后会生效。'
 }
 

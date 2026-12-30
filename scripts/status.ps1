@@ -5,43 +5,13 @@
 #>
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$themesRoot = Join-Path $root 'themes'
-$roles = [ordered]@{
-  'Arrow'       = 'neko_arrow.cur'
-  'Help'        = 'neko_help.cur'
-  'AppStarting' = 'neko_working.ani'
-  'Wait'        = 'neko_busy.ani'
-  'Crosshair'   = 'neko_crosshair.cur'
-  'IBeam'       = 'neko_ibeam.cur'
-  'NWPen'       = 'neko_pen.cur'
-  'No'          = 'neko_unavailable.cur'
-  'SizeNS'      = 'neko_ns.cur'
-  'SizeWE'      = 'neko_we.cur'
-  'SizeNWSE'    = 'neko_nwse.cur'
-  'SizeNESW'    = 'neko_nesw.cur'
-  'SizeAll'     = 'neko_move.cur'
-  'UpArrow'     = 'neko_up.cur'
-  'Hand'        = 'neko_hand.cur'
-  'Pin'         = 'neko_pin.cur'
-  'Person'      = 'neko_person.cur'
-}
-$backupFile = Join-Path $env:LOCALAPPDATA 'PixelNekoSeries\backup\cursors-original.reg'
-$legacyBackup = Join-Path $env:LOCALAPPDATA 'PixelNeko\backup\cursors-original.reg'
-$backupExists = (Test-Path -LiteralPath $backupFile -PathType Leaf) -or (Test-Path -LiteralPath $legacyBackup -PathType Leaf)
+. (Join-Path $PSScriptRoot 'common.ps1')
+$roles = Get-CursorRoleMap
+$seriesPaths = Get-SeriesPaths
+$backupExists = (Test-Path -LiteralPath $seriesPaths.BackupFile -PathType Leaf) -or (Test-Path -LiteralPath $seriesPaths.LegacyBackupFile -PathType Leaf)
 
 # 读取所有主题元数据
-$themes = @()
-if (Test-Path -LiteralPath $themesRoot -PathType Container) {
-  Get-ChildItem -LiteralPath $themesRoot -Directory | Sort-Object Name | ForEach-Object {
-    $mf = Join-Path $_.FullName 'theme.json'
-    if (Test-Path -LiteralPath $mf -PathType Leaf) {
-      try {
-        $meta = Get-Content -LiteralPath $mf -Raw -Encoding UTF8 | ConvertFrom-Json
-        if ($meta.installDir -and $meta.schemeName) { $themes += $meta }
-      } catch { }
-    }
-  }
-}
+$themes = @(Get-ThemeCatalog -RootPath $root | ForEach-Object { $_.Meta })
 
 $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Cursors')
 if ($null -eq $key) { throw '无法打开注册表项 HKCU\Control Panel\Cursors' }
@@ -88,23 +58,13 @@ $present = $roles.Count - $active.Missing.Count
 
 # 当前配色（来自安装时写入的 state.json；缺失时回退到主题默认配色）
 $activeColorway = $null
-if ($null -ne $meta.colorways -and @($meta.colorways).Count -gt 0) {
-  $cwList = @($meta.colorways)
+$cwList = @(Get-ColorwayList $meta)
+if ($cwList.Count -gt 0) {
   $savedColorway = ''
-  $stateFile = Join-Path $env:LOCALAPPDATA 'PixelNekoSeries\state.json'
-  if (Test-Path -LiteralPath $stateFile -PathType Leaf) {
-    try {
-      $state = Get-Content -LiteralPath $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
-      if ([string]$state.theme -eq [string]$meta.id) { $savedColorway = [string]$state.colorway }
-    } catch { }
-  }
-  if (-not [string]::IsNullOrWhiteSpace($savedColorway)) {
-    foreach ($c in $cwList) { if ([string]$c.id -eq $savedColorway) { $activeColorway = $c; break } }
-  }
-  if ($null -eq $activeColorway) {
-    foreach ($c in $cwList) { if ($c.default -eq $true) { $activeColorway = $c; break } }
-    if ($null -eq $activeColorway) { $activeColorway = $cwList[0] }
-  }
+  $state = Get-SeriesState
+  if ($null -ne $state -and [string]$state.theme -eq [string]$meta.id) { $savedColorway = [string]$state.colorway }
+  if (-not [string]::IsNullOrWhiteSpace($savedColorway)) { $activeColorway = Resolve-Colorway $meta $savedColorway }
+  if ($null -eq $activeColorway) { $activeColorway = Get-DefaultColorway $meta }
 }
 
 Write-Host 'Pixel Neko 系列 · 状态自检'

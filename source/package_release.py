@@ -25,6 +25,7 @@ RUNTIME_FILES = (
     "scripts/install.ps1",
     "scripts/uninstall.ps1",
     "scripts/status.ps1",
+    "scripts/common.ps1",
     "scripts/CursorBuilder.cs",
     "scripts/Recolor.cs",
     "LICENSE.txt",
