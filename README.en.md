@@ -143,10 +143,8 @@ python source\make_vapor_theme.py   # Vapor Neko reference cursors
 python source\build_theme_art.py    # refresh themes\*\theme.art templates from the generators
 python source\build_theme_art.py --check  # check templates without writing
 python source\verify_render.py      # compare the C# installer renderer with the Python generators
-python source\make_preview.py       # Pixel Neko hero / GIF / roles sheet
-python source\make_noir_preview.py  # Noir Neko hero / GIF / roles sheet
-python source\make_cyber_preview.py # Cyber Neko hero / GIF / roles sheet
-python source\make_vapor_preview.py # Vapor Neko hero / GIF / roles sheet
+python source\make_preview.py --theme pixel-neko  # hero / GIF / roles sheet for one theme
+python source\make_preview.py --theme all         # all four themes (default: all)
 python source\verify.py --theme pixel-neko
 python source\verify.py --theme noir-neko
 python source\verify.py --theme cyber-neko

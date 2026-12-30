@@ -3,16 +3,18 @@
 """Pixel Neko cursor theme generator (Windows .cur / .ani)."""
 import argparse
 import colorsys
+import json
 import math
 import struct
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 BASE = 16
 SIZES = [32, 48, 64, 96, 128]
 ANI_SIZES = [32, 48, 64, 96]  # Windows ANI frame accepts at most 4 cursor entries
 ROOT = Path(__file__).resolve().parent.parent
-CUR_DIR = ROOT / "themes" / "pixel-neko" / "cursors"
+THEME_ID = "pixel-neko"
+CUR_DIR = ROOT / "themes" / THEME_ID / "cursors"
 
 COL = {
     "K": (43, 34, 48, 255),      # outline plum
@@ -400,6 +402,27 @@ def make_we():
     return make_ns().transpose(Image.Transpose.ROTATE_90)
 
 
+def get_static():
+    """Static cursor frames built from the current palette (rebuilt on every call)."""
+    return {
+        "neko_arrow.cur": (make_arrow(), (1, 1)),
+        "neko_help.cur": (make_help(), (1, 1)),
+        "neko_crosshair.cur": (make_crosshair(), (8, 8)),
+        "neko_ibeam.cur": (make_ibeam(), (8, 8)),
+        "neko_pen.cur": (make_pen(), (1, 15)),
+        "neko_unavailable.cur": (make_unavailable(), (8, 8)),
+        "neko_ns.cur": (make_ns(), (8, 8)),
+        "neko_we.cur": (make_we(), (8, 8)),
+        "neko_nwse.cur": (make_nwse(), (8, 8)),
+        "neko_nesw.cur": (make_nesw(), (8, 8)),
+        "neko_move.cur": (make_move(), (8, 8)),
+        "neko_up.cur": (make_arrow(flip=True), (14, 1)),
+        "neko_hand.cur": (make_hand(), (4, 1)),
+        "neko_pin.cur": (make_pin(), (8, 16)),
+        "neko_person.cur": (make_person(), (8, 8)),
+    }
+
+
 # ---------------------------------------------------------------- file writers
 
 def bmp_entry(img):
@@ -469,6 +492,40 @@ def build_ani(name, frame_curs, jif=5):
     return b"RIFF" + struct.pack("<I", len(body)) + body
 
 
+def read_display_name(theme_id):
+    meta_path = ROOT / "themes" / theme_id / "theme.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    return meta["displayName"]
+
+
+def standard_animations(working_maker, busy_maker):
+    """Animation metadata shared by every theme (both are 8-frame cursors)."""
+    return [
+        {"file": "neko_working.ani", "label": "Working", "hotspot": (1, 1), "jif": 5,
+         "frames": working_maker()},
+        {"file": "neko_busy.ani", "label": "Busy", "hotspot": (8, 8), "jif": 4,
+         "frames": busy_maker()},
+    ]
+
+
+def write_cursor_theme(theme_id, static, animations, out_dir):
+    """Write every static .cur and animated .ani for a theme into out_dir."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, (img, hotspot) in static.items():
+        (out_dir / name).write_bytes(build_cur(img, hotspot))
+    display_name = read_display_name(theme_id)
+    for anim in animations:
+        cursors = [build_cur(frame, anim["hotspot"], ANI_SIZES) for frame in anim["frames"]]
+        (out_dir / anim["file"]).write_bytes(
+            build_ani(display_name + " " + anim["label"], cursors, jif=anim["jif"]))
+    print(f"wrote {len(static) + len(animations)} files to {out_dir}")
+
+
+def get_animations():
+    return standard_animations(make_working, make_busy)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Generate the Pixel Neko cursor files.")
     parser.add_argument("--accent", metavar="HEX|NAME",
@@ -487,36 +544,10 @@ def main(argv=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     if args.accent:
         print("accent:", accent)
-    is_default_dir = out_dir.resolve() == CUR_DIR.resolve()
-    static = {
-        "neko_arrow.cur": (make_arrow(), (1, 1)),
-        "neko_help.cur": (make_help(), (1, 1)),
-        "neko_crosshair.cur": (make_crosshair(), (8, 8)),
-        "neko_ibeam.cur": (make_ibeam(), (8, 8)),
-        "neko_pen.cur": (make_pen(), (1, 15)),
-        "neko_unavailable.cur": (make_unavailable(), (8, 8)),
-        "neko_ns.cur": (make_ns(), (8, 8)),
-        "neko_we.cur": (make_we(), (8, 8)),
-        "neko_nwse.cur": (make_nwse(), (8, 8)),
-        "neko_nesw.cur": (make_nesw(), (8, 8)),
-        "neko_move.cur": (make_move(), (8, 8)),
-        "neko_up.cur": (make_arrow(flip=True), (14, 1)),
-        "neko_hand.cur": (make_hand(), (4, 1)),
-        "neko_pin.cur": (make_pin(), (8, 16)),
-        "neko_person.cur": (make_person(), (8, 8)),
-    }
-    for name, (img, hs) in static.items():
-        (out_dir / name).write_bytes(build_cur(img, hs))
-        print("wrote", name)
-
-    working = make_working()
-    busy = make_busy()
-    (out_dir / "neko_working.ani").write_bytes(
-        build_ani("Pixel Neko Working", [build_cur(f, (1, 1), ANI_SIZES) for f in working], jif=5))
-    (out_dir / "neko_busy.ani").write_bytes(
-        build_ani("Pixel Neko Busy", [build_cur(f, (8, 8), ANI_SIZES) for f in busy], jif=4))
-    print("wrote neko_working.ani neko_busy.ani")
-    if not is_default_dir:
+    static = get_static()
+    animations = get_animations()
+    write_cursor_theme(THEME_ID, static, animations, out_dir)
+    if out_dir.resolve() != CUR_DIR.resolve():
         print("output:", out_dir)
         return
 
@@ -525,10 +556,10 @@ def main(argv=None):
     src.mkdir(parents=True, exist_ok=True)
     for name, (img, _) in static.items():
         img.resize((256, 256), Image.Resampling.NEAREST).save(src / (name + ".png"))
-    for i, f in enumerate(working):
-        f.resize((256, 256), Image.Resampling.NEAREST).save(src / f"working_{i}.png")
-    for i, f in enumerate(busy):
-        f.resize((256, 256), Image.Resampling.NEAREST).save(src / f"busy_{i}.png")
+    for anim in animations:
+        prefix = anim["label"].lower()
+        for i, frame in enumerate(anim["frames"]):
+            frame.resize((256, 256), Image.Resampling.NEAREST).save(src / f"{prefix}_{i}.png")
 
 
 if __name__ == "__main__":

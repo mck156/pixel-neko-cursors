@@ -10,7 +10,8 @@ sys.path.insert(0, str(HERE))
 import make_theme as mt
 
 ROOT = HERE.parent
-CUR_DIR = ROOT / "themes" / "vapor-neko" / "cursors"
+THEME_ID = "vapor-neko"
+CUR_DIR = ROOT / "themes" / THEME_ID / "cursors"
 BASE = 16
 
 O = (42, 27, 77, 255)       # deep indigo outline
@@ -323,6 +324,14 @@ STATIC = {
 }
 
 
+def get_static():
+    return STATIC
+
+
+def get_animations():
+    return mt.standard_animations(make_working, make_busy)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Generate the Vapor Neko cursor files.")
     parser.add_argument("--out", metavar="DIR", help="output directory (default: themes/vapor-neko/cursors)")
@@ -330,16 +339,7 @@ def main(argv=None):
     out_dir = Path(args.out).expanduser() if args.out else CUR_DIR
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir
-    out_dir.mkdir(parents=True, exist_ok=True)
-    working = make_working()
-    busy = make_busy()
-    for name, (img, hs) in STATIC.items():
-        (out_dir / name).write_bytes(mt.build_cur(img, hs))
-    (out_dir / "neko_working.ani").write_bytes(
-        mt.build_ani("Vapor Neko Working", [mt.build_cur(f, (1, 1), mt.ANI_SIZES) for f in working], jif=5))
-    (out_dir / "neko_busy.ani").write_bytes(
-        mt.build_ani("Vapor Neko Busy", [mt.build_cur(f, (8, 8), mt.ANI_SIZES) for f in busy], jif=4))
-    print("wrote 17 files to", out_dir)
+    mt.write_cursor_theme(THEME_ID, get_static(), get_animations(), out_dir)
 
 
 if __name__ == "__main__":

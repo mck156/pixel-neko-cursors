@@ -143,10 +143,8 @@ python source\make_vapor_theme.py   # Vapor Neko 参考光标
 python source\build_theme_art.py    # 从生成器刷新 themes\*\theme.art 模板
 python source\build_theme_art.py --check  # 只检查模板是否与生成器一致
 python source\verify_render.py      # 对照 C# 安装器渲染与 Python 生成器（逐字节）
-python source\make_preview.py       # Pixel Neko 主视觉 / 动图 / 角色一览
-python source\make_noir_preview.py  # Noir Neko 主视觉 / 动图 / 角色一览
-python source\make_cyber_preview.py # Cyber Neko 主视觉 / 动图 / 角色一览
-python source\make_vapor_preview.py # Vapor Neko 主视觉 / 动图 / 角色一览
+python source\make_preview.py --theme pixel-neko  # 生成指定主题的主视觉 / 动图 / 角色一览
+python source\make_preview.py --theme all         # 一次生成四套（默认 all）
 python source\verify.py --theme pixel-neko
 python source\verify.py --theme noir-neko
 python source\verify.py --theme cyber-neko

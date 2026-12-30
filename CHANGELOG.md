@@ -2,6 +2,7 @@
 
 ## 未发布 / Unreleased
 
+- 生成器精简：四套主题生成器统一暴露 `get_static()` / `get_animations()`，并共用 `make_theme.write_cursor_theme()` 输出流程；`source/build_theme_art.py` 直接读取生成器元数据，不再单独维护 Pixel Neko 清单；预览脚本合并为 `source/make_preview.py --theme <id|all>`（由原四个 `make_*_preview.py` 合并，旧文件已删除）；移除未使用的 `ImageFont` 导入。四套主题的 `theme.art` 与 12 张预览图哈希保持不变，C# 渲染与 Python 生成器仍逐字节一致。
 - 发布包拆分：`source/package_release.py` 默认只生成**运行包**（3 个 `.bat`、`scripts/` 下安装/状态/卸载与两个 C# 工具、四套主题的 `theme.json` + `theme.art`、根 `使用说明.txt`、`LICENSE.txt`，共 18 个文件，压缩后约 28KB）；预览图、Python 美术源码、测试脚本、CI 与文档只在 GitHub 仓库里。传入 `--full` 仍可整仓打包。`scripts/test_installer.ps1` 新增 `-PackageRoot` 参数；CI 的 installer 作业会构建运行包、解压到临时目录并从那里跑完整冒烟测试。根 `使用说明.txt` 已改为运行包内自洽版本（移除对未随包附带文件的引用）。
 - 新功能：**Pixel Neko 20 种配色，安装时现场生成**。`themes/pixel-neko/theme.json` 新增 `colorways`（20 项：名称、分组、默认、`accent` 及由 `make_theme.configure_palette` 派生好的「旧色 → 新色」`palette` 表）；仓库只保存默认像素模板与色板表，不预打包任何配色版光标文件，不因配色增加光标文件体积。
 - 安装交互：`install.bat` 选择 Pixel Neko 后进入配色二级菜单（按分组列出 1–20，支持编号或 id，回车 = 默认草莓粉，`0` 返回主题选择，输错重输）；新增 `-Colorway <1-20|id>`，如 `.\install.bat 1 -Colorway sky`。不带 `-Colorway` 的 `.\install.bat 1` 仍直接使用默认草莓粉、不等待输入；对没有配色的主题传 `-Colorway` 或传入未知配色会明确报错。
