@@ -108,9 +108,7 @@ def main():
     names = write_zip(out, files, ROOT, args.prefix)
     print(f"wrote {out} ({out.stat().st_size} bytes, {len(names)} entries, prefix={args.prefix}/, {kind})")
     if kind == "runtime":
-        print("runtime package files:")
-        for rel in files:
-            print("  " + rel)
+        print("runtime package files: %d (entry points, runtime scripts, theme data, guide, license)" % len(files))
 
 
 if __name__ == "__main__":
