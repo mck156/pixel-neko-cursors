@@ -81,6 +81,8 @@ jobs:
           $zip = Join-Path (Get-Location) 'dist\PixelNeko-Cursors.zip'
           $extract = Join-Path $env:RUNNER_TEMP ('pixel-neko-runtime-' + [guid]::NewGuid().ToString('N'))
           Expand-Archive -LiteralPath $zip -DestinationPath $extract -Force
-          $packageRoot = Join-Path $extract 'pixel-neko-cursor'
+          $top = @(Get-ChildItem -LiteralPath $extract -Directory)
+          if ($top.Count -ne 1) { throw "Runtime package should have one top-level folder, found $($top.Count)" }
+          $packageRoot = $top[0].FullName
           ./scripts/test_installer.ps1 -PackageRoot $packageRoot
           Remove-Item -LiteralPath $extract -Recurse -Force
