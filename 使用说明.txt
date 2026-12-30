@@ -1,12 +1,12 @@
 ﻿Pixel Neko 系列鼠标指针主题 —— 快速开始
 
-本仓库包含四套原创像素猫主题：
+本包包含四套原创像素猫主题的安装器：
   1  Pixel Neko（粉彩像素猫）—— 安装时可选 20 种配色
   2  Noir Neko（黑白高对比像素猫）
   3  Cyber Neko（赛博霓虹猫）
   4  Vapor Neko（落日蒸汽波猫）
 
-在仓库根目录双击：
+在根目录双击：
   install.bat    安装 / 切换主题：按菜单输入 1–4，0 退出；当前生效的主题会标出
                  选择 Pixel Neko 后会进入配色菜单：输入 1–20 或 id（如 sky），
                  直接回车 = 默认草莓粉，输入 0 返回主题选择
@@ -18,7 +18,9 @@
   status.bat     查看当前生效的主题、Pixel Neko 的当前配色与状态
 
 不需要进入 themes 文件夹，也不需要直接运行 scripts 里的 .ps1 文件 —— 上面的 .bat 会自动调用它们。
-四套主题都不预打包光标文件：仓库只保存像素模板（themes/<主题>/theme.art），安装 / 切换时由安装器
+四套主题都不预打包光标文件：本包只保存像素模板（themes/<主题>/theme.art），安装 / 切换时由安装器
 用 PowerShell + C# 现场生成 17 个 .cur / .ani（无需 Python）。
-Pixel Neko 的 20 种配色这时按配色表现场生成；预览见 themes/pixel-neko/colorways.png。
-各主题的预览图和模板在 themes 文件夹中；完整说明见 README.md（English: README.en.md），更新记录见 CHANGELOG.md。
+Pixel Neko 的 20 种配色这时按配色表现场生成。
+
+预览图、美术源码、测试与完整说明不在此运行包内，见 GitHub 仓库：
+  https://github.com/mck156/pixel-neko-cursors

@@ -1,11 +1,23 @@
 # Smoke test for the multi-theme installer (run on CI runners or throwaway Windows accounts).
 # ASCII-only on purpose so Windows PowerShell 5.1 reads it without BOM concerns.
+# -PackageRoot optionally points at an extracted runtime package instead of this repository.
+param([string]$PackageRoot = '')
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
-$installScript = Join-Path $PSScriptRoot 'install.ps1'
-$uninstallScript = Join-Path $PSScriptRoot 'uninstall.ps1'
-$statusScript = Join-Path $PSScriptRoot 'status.ps1'
+$repoRoot = Split-Path -Parent $PSScriptRoot
+if ([string]::IsNullOrWhiteSpace($PackageRoot)) {
+    $PackageRoot = $repoRoot
+} elseif (-not [System.IO.Path]::IsPathRooted($PackageRoot)) {
+    $PackageRoot = Join-Path (Get-Location).Path $PackageRoot
+}
+$root = [System.IO.Path]::GetFullPath($PackageRoot)
+$packageScripts = Join-Path $root 'scripts'
+$installScript = Join-Path $packageScripts 'install.ps1'
+$uninstallScript = Join-Path $packageScripts 'uninstall.ps1'
+$statusScript = Join-Path $packageScripts 'status.ps1'
 $themesRoot = Join-Path $root 'themes'
+foreach ($requiredPath in @($installScript, $uninstallScript, $statusScript, $themesRoot)) {
+    if (-not (Test-Path -LiteralPath $requiredPath)) { throw "Package root is missing required path: $requiredPath" }
+}
 $roleFiles = [ordered]@{
   'Arrow'='neko_arrow.cur'; 'Help'='neko_help.cur'; 'AppStarting'='neko_working.ani'; 'Wait'='neko_busy.ani'
   'Crosshair'='neko_crosshair.cur'; 'IBeam'='neko_ibeam.cur'; 'NWPen'='neko_pen.cur'; 'No'='neko_unavailable.cur'

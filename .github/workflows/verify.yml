@@ -60,11 +60,27 @@ jobs:
         run: python source/package_release.py dist/PixelNeko-Cursors.zip
 
   installer:
-    name: Installer smoke test (all themes, reinstall, uninstall)
+    name: Installer smoke test (repo + runtime package)
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
       - name: Run installer smoke test
         shell: powershell
         run: ./scripts/test_installer.ps1
+      - name: Build runtime-only release package
+        shell: pwsh
+        run: python source/package_release.py dist/PixelNeko-Cursors.zip
+      - name: Test extracted runtime package
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path (Get-Location) 'dist\PixelNeko-Cursors.zip'
+          $extract = Join-Path $env:RUNNER_TEMP ('pixel-neko-runtime-' + [guid]::NewGuid().ToString('N'))
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract -Force
+          $packageRoot = Join-Path $extract 'pixel-neko-cursor'
+          ./scripts/test_installer.ps1 -PackageRoot $packageRoot
+          Remove-Item -LiteralPath $extract -Recurse -Force

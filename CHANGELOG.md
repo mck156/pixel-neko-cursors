@@ -2,6 +2,7 @@
 
 ## 未发布 / Unreleased
 
+- 发布包拆分：`source/package_release.py` 默认只生成**运行包**（3 个 `.bat`、`scripts/` 下安装/状态/卸载与两个 C# 工具、四套主题的 `theme.json` + `theme.art`、根 `使用说明.txt`、`LICENSE.txt`，共 18 个文件，压缩后约 28KB）；预览图、Python 美术源码、测试脚本、CI 与文档只在 GitHub 仓库里。传入 `--full` 仍可整仓打包。`scripts/test_installer.ps1` 新增 `-PackageRoot` 参数；CI 的 installer 作业会构建运行包、解压到临时目录并从那里跑完整冒烟测试。根 `使用说明.txt` 已改为运行包内自洽版本（移除对未随包附带文件的引用）。
 - 新功能：**Pixel Neko 20 种配色，安装时现场生成**。`themes/pixel-neko/theme.json` 新增 `colorways`（20 项：名称、分组、默认、`accent` 及由 `make_theme.configure_palette` 派生好的「旧色 → 新色」`palette` 表）；仓库只保存默认像素模板与色板表，不预打包任何配色版光标文件，不因配色增加光标文件体积。
 - 安装交互：`install.bat` 选择 Pixel Neko 后进入配色二级菜单（按分组列出 1–20，支持编号或 id，回车 = 默认草莓粉，`0` 返回主题选择，输错重输）；新增 `-Colorway <1-20|id>`，如 `.\install.bat 1 -Colorway sky`。不带 `-Colorway` 的 `.\install.bat 1` 仍直接使用默认草莓粉、不等待输入；对没有配色的主题传 `-Colorway` 或传入未知配色会明确报错。
 - 改色引擎：新增 `scripts/Recolor.cs`，由 `install.ps1` 用 Windows 自带的 `Add-Type` 编译（无需 Python/Pillow），解析 `.cur` 的所有 32 位 BMP 条目与 `.ani` 的每一帧，仅替换像素颜色、不改变任何字节长度；默认配色跳过改色（逐字节与旧默认一致）。已用全部 19 套非默认配色 × 17 个光标文件与 `make_theme.py --accent` 生成结果逐字节比对一致。

@@ -51,6 +51,7 @@ From a terminal you can skip the menu:
 ```
 
 - **Download**: get **v1.0.2** `PixelNeko-Cursors.zip` from [Releases](https://github.com/mck156/pixel-neko-cursors/releases) (all four themes and the installer; that release still contains prebuilt cursor files and has no Pixel Neko colorways), or use `Code → Download ZIP` / `git clone` on the repository page (`main` is the script-generated installer: no prebuilt cursors, generated at install time, with the 20 colorways).
+- **Package contents**: the runtime package built by `source/package_release.py` contains only what installation needs: the three `.bat` entry points, runtime scripts, each theme's template and metadata, the root usage guide and the license (18 files). Previews, art sources, tests and CI stay in the GitHub repository; use Code → Download ZIP / git clone there for the full source.
 - **Backup**: the first install saves your current cursors to `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`; switching themes never overwrites it. A backup saved by older versions under `%LOCALAPPDATA%\PixelNeko` is migrated automatically.
 - **Uninstall**: double-click `uninstall.bat` in the repository root and confirm with `Y` (`N` or Enter cancels). It restores the cursors from before the first install and removes all themes' files, scheme registrations and colorway state.
 - **Status**: double-click `status.bat` in the repository root to see the active theme, Pixel Neko's current colorway, and whether cursor files and the original backup are intact.
@@ -151,10 +152,11 @@ python source\verify.py --theme noir-neko
 python source\verify.py --theme cyber-neko
 python source\verify.py --theme vapor-neko
 python source\verify_colorways.py   # validate the 20 Pixel Neko colorway palettes
-python source\package_release.py    # build dist\PixelNeko-Cursors.zip
+python source\package_release.py    # build the runtime-only dist\PixelNeko-Cursors.zip
+python source\package_release.py --full dist\PixelNeko-Source.zip  # optional: package the whole repository
 ```
 
-`make_*_theme.py` are the art sources; by default they write `themes\<theme>\cursors`, which is only a local development artifact (ignored by `.gitignore`). After changing the art, run `build_theme_art.py` to refresh the templates; `verify_render.py` and CI confirm that the installer generates exactly the Python generators' bytes. `scripts\test_installer.ps1` runs a real multi-theme smoke test in the current account (template generation, colorway switch, reinstall, custom directory, status check, uninstall and restore); it temporarily changes cursors, so run it only on a test machine or dedicated account. `verify.py`, `verify_colorways.py`, `verify_render.py` and the smoke test can all be used in CI; the bundled workflow validates all four themes, the templates, the colorway table and the installer on push / PR (documentation-only commits are skipped).
+`make_*_theme.py` are the art sources; by default they write `themes\<theme>\cursors`, which is only a local development artifact (ignored by `.gitignore`). After changing the art, run `build_theme_art.py` to refresh the templates; `verify_render.py` and CI confirm that the installer generates exactly the Python generators' bytes. `scripts\test_installer.ps1` runs a real multi-theme smoke test in the current account (template generation, colorway switch, reinstall, custom directory, status check, uninstall and restore); it temporarily changes cursors, so run it only on a test machine or dedicated account. `verify.py`, `verify_colorways.py`, `verify_render.py` and the smoke test can all be used in CI; the bundled workflow validates all four themes, the templates, the colorway table and the installer on push / PR, and also extracts the runtime package into a temporary directory and runs the full smoke test from there (documentation-only commits are skipped).
 
 </details>
 
