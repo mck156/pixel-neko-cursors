@@ -4,5 +4,299 @@
   "description": "粉彩像素猫",
   "schemeName": "Pixel Neko",
   "installDir": "PixelNeko",
-  "order": 1
+  "order": 1,
+  "colorways": [
+    {
+      "id": "pink",
+      "name": "草莓粉",
+      "group": "粉红系",
+      "accent": "#FF7EB6",
+      "default": true
+    },
+    {
+      "id": "peach",
+      "name": "蜜桃粉",
+      "group": "粉红系",
+      "accent": "#FF9EBB",
+      "palette": {
+        "#FF7EB6": "#FF9EBB",
+        "#FFC2DD": "#FFCCDC",
+        "#FF4F7B": "#FF2A6A",
+        "#FFAACD": "#FFBDD1",
+        "#FFCDE0": "#FFD6E3",
+        "#FFE2EE": "#FFE6EE",
+        "#FFF0F7": "#FFEFF4"
+      }
+    },
+    {
+      "id": "cherry",
+      "name": "樱桃红",
+      "group": "粉红系",
+      "accent": "#FF4D6D",
+      "palette": {
+        "#FF7EB6": "#FF4D6D",
+        "#FFC2DD": "#FFA4B4",
+        "#FF4F7B": "#EF002B",
+        "#FFAACD": "#FF889E",
+        "#FFCDE0": "#FFB7C4",
+        "#FFE2EE": "#FFD4DD",
+        "#FFF0F7": "#FFE5EB"
+      }
+    },
+    {
+      "id": "rose",
+      "name": "玫红",
+      "group": "粉红系",
+      "accent": "#FF2E9A",
+      "palette": {
+        "#FF7EB6": "#FF2E9A",
+        "#FFC2DD": "#FF94CB",
+        "#FF4F7B": "#D90070",
+        "#FFAACD": "#FF73BB",
+        "#FFCDE0": "#FFAAD6",
+        "#FFE2EE": "#FFCDE6",
+        "#FFF0F7": "#FFE2F0"
+      }
+    },
+    {
+      "id": "lava",
+      "name": "熔岩红",
+      "group": "橙黄系",
+      "accent": "#FF5A3C",
+      "palette": {
+        "#FF7EB6": "#FF5A3C",
+        "#FFC2DD": "#FFAA9C",
+        "#FF4F7B": "#E32300",
+        "#FFAACD": "#FF907D",
+        "#FFCDE0": "#FFBCB1",
+        "#FFE2EE": "#FFD7D2",
+        "#FFF0F7": "#FFE7E5"
+      }
+    },
+    {
+      "id": "coral",
+      "name": "珊瑚橙",
+      "group": "橙黄系",
+      "accent": "#FF8A5C",
+      "palette": {
+        "#FF7EB6": "#FF8A5C",
+        "#FFC2DD": "#FFC2AC",
+        "#FF4F7B": "#FA4700",
+        "#FFAACD": "#FFB092",
+        "#FFCDE0": "#FFCEBE",
+        "#FFE2EE": "#FFE1D9",
+        "#FFF0F7": "#FFEDE9"
+      }
+    },
+    {
+      "id": "mango",
+      "name": "芒果橙",
+      "group": "橙黄系",
+      "accent": "#FFB02E",
+      "palette": {
+        "#FF7EB6": "#FFB02E",
+        "#FFC2DD": "#FFD595",
+        "#FF4F7B": "#D98700",
+        "#FFAACD": "#FFC974",
+        "#FFCDE0": "#FFDDAC",
+        "#FFE2EE": "#FFEACF",
+        "#FFF0F7": "#FFF1E3"
+      }
+    },
+    {
+      "id": "lemon",
+      "name": "柠檬黄",
+      "group": "橙黄系",
+      "accent": "#FFC94D",
+      "palette": {
+        "#FF7EB6": "#FFC94D",
+        "#FFC2DD": "#FFE2A4",
+        "#FF4F7B": "#EFA700",
+        "#FFAACD": "#FFDA88",
+        "#FFCDE0": "#FFE7B8",
+        "#FFE2EE": "#FFEFD6",
+        "#FFF0F7": "#FFF4E7"
+      }
+    },
+    {
+      "id": "caramel",
+      "name": "焦糖棕",
+      "group": "橙黄系",
+      "accent": "#D99A5B",
+      "palette": {
+        "#FF7EB6": "#D99A5B",
+        "#FFC2DD": "#ECCAAC",
+        "#FF4F7B": "#BA6F24",
+        "#FFAACD": "#E6BB92",
+        "#FFCDE0": "#F0D5BD",
+        "#FFE2EE": "#F7E5D9",
+        "#FFF0F7": "#FAEEE9"
+      }
+    },
+    {
+      "id": "mint",
+      "name": "薄荷绿",
+      "group": "青绿系",
+      "accent": "#5BD6A0",
+      "palette": {
+        "#FF7EB6": "#5BD6A0",
+        "#FFC2DD": "#ADE8CE",
+        "#FF4F7B": "#27B576",
+        "#FFAACD": "#93E2BF",
+        "#FFCDE0": "#BFECD8",
+        "#FFE2EE": "#DBF2E8",
+        "#FFF0F7": "#EBF6F1"
+      }
+    },
+    {
+      "id": "teal",
+      "name": "薄荷青",
+      "group": "青绿系",
+      "accent": "#3FE0C5",
+      "palette": {
+        "#FF7EB6": "#3FE0C5",
+        "#FFC2DD": "#9FEDE0",
+        "#FF4F7B": "#17B89D",
+        "#FFAACD": "#80E9D8",
+        "#FFCDE0": "#B4F0E7",
+        "#FFE2EE": "#D5F4F0",
+        "#FFF0F7": "#E8F7F5"
+      }
+    },
+    {
+      "id": "aqua",
+      "name": "电光青",
+      "group": "青绿系",
+      "accent": "#22D3EE",
+      "palette": {
+        "#FF7EB6": "#22D3EE",
+        "#FFC2DD": "#90E6F5",
+        "#FF4F7B": "#07A5BD",
+        "#FFAACD": "#6DE0F3",
+        "#FFCDE0": "#A9EBF7",
+        "#FFE2EE": "#CEF1F9",
+        "#FFF0F7": "#E4F5FA"
+      }
+    },
+    {
+      "id": "lime",
+      "name": "青柠绿",
+      "group": "青绿系",
+      "accent": "#A3E635",
+      "palette": {
+        "#FF7EB6": "#A3E635",
+        "#FFC2DD": "#D1F098",
+        "#FF4F7B": "#7BBC10",
+        "#FFAACD": "#C2ED79",
+        "#FFCDE0": "#DBF2AE",
+        "#FFE2EE": "#EBF6D0",
+        "#FFF0F7": "#F4F8E4"
+      }
+    },
+    {
+      "id": "matcha",
+      "name": "抹茶绿",
+      "group": "青绿系",
+      "accent": "#9BD65A",
+      "palette": {
+        "#FF7EB6": "#9BD65A",
+        "#FFC2DD": "#CDE8AB",
+        "#FF4F7B": "#71B526",
+        "#FFAACD": "#BDE291",
+        "#FFCDE0": "#D8ECBD",
+        "#FFE2EE": "#E9F2D8",
+        "#FFF0F7": "#F3F6E9"
+      }
+    },
+    {
+      "id": "sky",
+      "name": "天空蓝",
+      "group": "蓝紫系",
+      "accent": "#58C4DD",
+      "palette": {
+        "#FF7EB6": "#58C4DD",
+        "#FFC2DD": "#ACDFEC",
+        "#FF4F7B": "#20A1BF",
+        "#FFAACD": "#91D6E8",
+        "#FFCDE0": "#BEE5F0",
+        "#FFE2EE": "#DAEEF5",
+        "#FFF0F7": "#EBF4F8"
+      }
+    },
+    {
+      "id": "ice",
+      "name": "冰蓝",
+      "group": "蓝紫系",
+      "accent": "#8FD3FF",
+      "palette": {
+        "#FF7EB6": "#8FD3FF",
+        "#FFC2DD": "#C7E6FE",
+        "#FF4F7B": "#20A7FF",
+        "#FFAACD": "#B5E0FE",
+        "#FFCDE0": "#D3EBFD",
+        "#FFE2EE": "#E6F1FD",
+        "#FFF0F7": "#F2F5FC"
+      }
+    },
+    {
+      "id": "ocean",
+      "name": "海盐蓝",
+      "group": "蓝紫系",
+      "accent": "#4F8CFF",
+      "palette": {
+        "#FF7EB6": "#4F8CFF",
+        "#FFC2DD": "#A7C3FE",
+        "#FF4F7B": "#0053F0",
+        "#FFAACD": "#8BB1FE",
+        "#FFCDE0": "#BACFFD",
+        "#FFE2EE": "#D8E2FD",
+        "#FFF0F7": "#EAEDFC"
+      }
+    },
+    {
+      "id": "lavender",
+      "name": "薰衣草",
+      "group": "蓝紫系",
+      "accent": "#B18CFF",
+      "palette": {
+        "#FF7EB6": "#B18CFF",
+        "#FFC2DD": "#D8C3FE",
+        "#FF4F7B": "#661DFF",
+        "#FFAACD": "#CCB1FE",
+        "#FFCDE0": "#E1CFFD",
+        "#FFE2EE": "#EEE2FD",
+        "#FFF0F7": "#F6EDFC"
+      }
+    },
+    {
+      "id": "grape",
+      "name": "葡萄紫",
+      "group": "蓝紫系",
+      "accent": "#8B5CF6",
+      "palette": {
+        "#FF7EB6": "#8B5CF6",
+        "#FFC2DD": "#C5ABF9",
+        "#FF4F7B": "#4C04EF",
+        "#FFAACD": "#B292F8",
+        "#FFCDE0": "#D2BCFA",
+        "#FFE2EE": "#E5D7FB",
+        "#FFF0F7": "#F1E7FB"
+      }
+    },
+    {
+      "id": "graphite",
+      "name": "石墨灰",
+      "group": "中性",
+      "accent": "#5B6577",
+      "palette": {
+        "#FF7EB6": "#5B6577",
+        "#FFC2DD": "#ADB0BA",
+        "#FF4F7B": "#414856",
+        "#FFAACD": "#9398A4",
+        "#FFCDE0": "#BFC0C8",
+        "#FFE2EE": "#DBD9DF",
+        "#FFF0F7": "#EBE8EC"
+      }
+    }
+  ]
 }

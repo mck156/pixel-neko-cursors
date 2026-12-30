@@ -1,16 +1,22 @@
 ﻿Pixel Neko 系列鼠标指针主题 —— 快速开始
 
 本仓库包含四套原创像素猫主题：
-  1  Pixel Neko（粉彩像素猫）
+  1  Pixel Neko（粉彩像素猫）—— 安装时可选 20 种配色
   2  Noir Neko（黑白高对比像素猫）
   3  Cyber Neko（赛博霓虹猫）
   4  Vapor Neko（落日蒸汽波猫）
 
 在仓库根目录双击：
   install.bat    安装 / 切换主题：按菜单输入 1–4，0 退出；当前生效的主题会标出
-                 终端里也可直接写 install.bat 1 … install.bat 4（或 install.bat cyber-neko）跳过菜单
+                 选择 Pixel Neko 后会进入配色菜单：输入 1–20 或 id（如 sky），
+                 直接回车 = 默认草莓粉，输入 0 返回主题选择
+                 终端里也可直接写：
+                   install.bat 1                默认草莓粉
+                   install.bat 1 -Colorway sky  指定配色（也可写编号 1–20）
+                   install.bat 2                其他主题（3 / 4 同理）
   uninstall.bat  卸载：按 Y/N 确认后，还原本系列首次安装前的指针并清理全部主题
-  status.bat     查看当前生效的主题与状态
+  status.bat     查看当前生效的主题、Pixel Neko 的当前配色与状态
 
 不需要进入 themes 文件夹，也不需要直接运行 scripts 里的 .ps1 文件 —— 上面的 .bat 会自动调用它们。
+Pixel Neko 的 20 种配色在安装时现场生成，不额外打包光标文件；预览见 themes/pixel-neko/colorways.png。
 各主题的预览图和光标文件在 themes 文件夹中；完整说明见 README.md（English: README.en.md），更新记录见 CHANGELOG.md。

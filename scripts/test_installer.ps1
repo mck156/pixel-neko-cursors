@@ -39,6 +39,19 @@ function Compare-Snapshot($expected, $actual) {
     }
 }
 
+
+function Test-ByteSequence([byte[]]$Data, [byte[]]$Pattern) {
+    if ($Pattern.Length -eq 0 -or $Data.Length -lt $Pattern.Length) { return $false }
+    for ($i = 0; $i -le $Data.Length - $Pattern.Length; $i++) {
+        $ok = $true
+        for ($j = 0; $j -lt $Pattern.Length; $j++) {
+            if ($Data[$i + $j] -ne $Pattern[$j]) { $ok = $false; break }
+        }
+        if ($ok) { return $true }
+    }
+    return $false
+}
+
 # Discover themes
 $themes = @()
 Get-ChildItem -LiteralPath $themesRoot -Directory | Sort-Object Name | ForEach-Object {
@@ -83,6 +96,45 @@ foreach ($t in $themes) {
     $st = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $statusScript 2>&1 | Out-String
     Assert-True ($LASTEXITCODE -eq 0) "status should exit 0 for $($t.Id) -> $st"
 }
+
+Write-Host '== Pixel Neko colorway install (-Colorway sky)'
+$pixel = $themes | Where-Object { $_.Id -eq 'pixel-neko' } | Select-Object -First 1
+Assert-True ($null -ne $pixel) 'pixel-neko theme should exist'
+$outCw = & $installScript -ThemeDir $pixel.Dir -Colorway sky 2>&1 | Out-String
+if (-not $?) { throw "colorway install failed -> $outCw" }
+Assert-True (-not ($outCw -match 'WARNING')) "colorway install emitted a warning -> $outCw"
+$destCw = Join-Path $env:LOCALAPPDATA "Microsoft\Windows\Cursors\$($pixel.InstallDir)"
+$bytesCw = [System.IO.File]::ReadAllBytes((Join-Path $destCw 'neko_arrow.cur'))
+$skyBgra = [byte[]](0xDD, 0xC4, 0x58, 0xFF)
+$pinkBgra = [byte[]](0xB6, 0x7E, 0xFF, 0xFF)
+Assert-True (Test-ByteSequence $bytesCw $skyBgra) 'sky colorway should contain #58C4DD pixels in neko_arrow.cur'
+Assert-True (-not (Test-ByteSequence $bytesCw $pinkBgra)) 'sky colorway should not contain strawberry #FF7EB6 pixels'
+$stateFile = Join-Path $dataDir 'state.json'
+Assert-True (Test-Path -LiteralPath $stateFile -PathType Leaf) 'state.json written'
+$state = Get-Content -LiteralPath $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
+Assert-True ([string]$state.theme -eq 'pixel-neko' -and [string]$state.colorway -eq 'sky') 'state.json records theme and colorway'
+$stCw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $statusScript 2>&1 | Out-String
+Assert-True ($LASTEXITCODE -eq 0) "status should exit 0 after colorway install -> $stCw"
+Assert-True ($stCw -match 'sky') "status should show colorway id sky -> $stCw"
+$hCw = (Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash
+Assert-True ($hCw -eq $firstHash) 'backup unchanged after colorway install'
+
+Write-Host '== Pixel Neko colorway install by number (-Colorway 15)'
+$outNum = & $installScript -ThemeDir $pixel.Dir -Colorway 15 2>&1 | Out-String
+if (-not $?) { throw "numeric colorway install failed -> $outNum" }
+Assert-True (-not ($outNum -match 'WARNING')) "numeric colorway install emitted a warning -> $outNum"
+$stateNum = Get-Content -LiteralPath $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
+Assert-True ([string]$stateNum.colorway -eq 'sky') 'numeric -Colorway 15 should resolve to sky'
+
+Write-Host '== Pixel Neko default colorway restores original bytes'
+$outDef = & $installScript -ThemeDir $pixel.Dir 2>&1 | Out-String
+if (-not $?) { throw "default colorway reinstall failed -> $outDef" }
+Assert-True (-not ($outDef -match 'WARNING')) "default colorway reinstall emitted a warning -> $outDef"
+$bytesDef = [System.IO.File]::ReadAllBytes((Join-Path $destCw 'neko_arrow.cur'))
+Assert-True (Test-ByteSequence $bytesDef $pinkBgra) 'default colorway should restore #FF7EB6 pixels'
+Assert-True (-not (Test-ByteSequence $bytesDef $skyBgra)) 'default colorway should remove #58C4DD pixels'
+$stateDef = Get-Content -LiteralPath $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
+Assert-True ([string]$stateDef.colorway -eq 'pink') 'state.json should report pink after default reinstall'
 
 Write-Host "== reinstall $($themes[0].Id) with explicit -CursorsDir"
 $out2 = & $installScript -ThemeDir $themes[0].Dir -CursorsDir (Join-Path $themes[0].Dir 'cursors') 2>&1 | Out-String

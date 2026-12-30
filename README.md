@@ -5,13 +5,13 @@
 
 **简体中文** | [English](README.en.md)
 
-四套原创的像素猫 Windows 鼠标指针主题。每套覆盖 Windows 11 鼠标属性的全部 17 个角色（含「位置选择」「个人选择」），静态光标内嵌 32/48/64/96/128 五档尺寸，后台运行与忙两个动画各 8 帧；所有像素画均为原创。
+四套原创的像素猫 Windows 鼠标指针主题。每套覆盖 Windows 11 鼠标属性的全部 17 个角色（含「位置选择」「个人选择」），静态光标内嵌 32/48/64/96/128 五档尺寸，后台运行与忙两个动画各 8 帧；所有像素画均为原创。Pixel Neko 另有 20 种配色，安装时现场生成。
 
 ## 主题
 
 | 主题 | 风格 | 方案名 | 安装菜单 |
 | --- | --- | --- | --- |
-| **Pixel Neko** | 粉彩粉 / 奶油白，圆润可爱 | `Pixel Neko` | 1 |
+| **Pixel Neko** | 粉彩粉 / 奶油白，圆润可爱；20 种配色可选 | `Pixel Neko` | 1 |
 | **Noir Neko** | 黑白高对比 + 琥珀黄点睛，锐利干净 | `Noir Neko` | 2 |
 | **Cyber Neko** | 深靛机体 + 霓虹青描边 + 荧光品红 / 酸橙，赛博霓虹 | `Cyber Neko` | 3 |
 | **Vapor Neko** | 落日粉 → 橙 → 紫渐变 + 深紫描边 + 电光青，蒸汽波 | `Vapor Neko` | 4 |
@@ -37,28 +37,50 @@
 - `4` Vapor Neko
 - `0` 退出
 
-当前生效的主题会在菜单中标出。装过一套后再运行 `install.bat` 选另一套即可切换，不需要先卸载。终端里也可以跳过菜单：
+当前生效的主题会在菜单中标出。装过一套后再运行 `install.bat` 选另一套即可切换，不需要先卸载。选择 Pixel Neko 后会进入配色菜单（见下一节）；其他主题直接安装。
+
+终端里也可以跳过菜单：
 
 ```powershell
-.\install.bat 1          # Pixel Neko
-.\install.bat 2          # Noir Neko
-.\install.bat 3          # Cyber Neko
-.\install.bat 4          # Vapor Neko
-.\install.bat cyber-neko # 也接受主题 ID 或别名（pixel / noir / cyber / vapor）
+.\install.bat 1                  # Pixel Neko（默认草莓粉）
+.\install.bat 1 -Colorway sky    # Pixel Neko 天空蓝（也接受编号 1–20）
+.\install.bat 2                  # Noir Neko
+.\install.bat 3                  # Cyber Neko
+.\install.bat 4                  # Vapor Neko
+.\install.bat cyber-neko         # 也接受主题 ID 或别名（pixel / noir / cyber / vapor）
 ```
 
-- **下载**：从 [Releases](https://github.com/mck156/pixel-neko-cursors/releases) 下载最新版 **v1.0.2** 的 `PixelNeko-Cursors.zip`（包含全部四套主题与安装器），或者在仓库页面点 `Code → Download ZIP` / `git clone`。
+- **下载**：从 [Releases](https://github.com/mck156/pixel-neko-cursors/releases) 下载 **v1.0.2** 的 `PixelNeko-Cursors.zip`（包含全部四套主题与安装器；Pixel Neko 的 20 色选择在 `main` 上，尚未纳入该 Release），或者在仓库页面点 `Code → Download ZIP` / `git clone`（含最新配色功能）。
 - **备份**：首次安装会把当前指针设置保存到 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`；之后切换主题不会覆盖它。旧版本保存在 `%LOCALAPPDATA%\PixelNeko` 下的备份会自动迁移。
-- **卸载**：双击根目录的 `uninstall.bat`，按提示输入 `Y` 确认（`N` 或回车取消）。会还原首次安装前的指针，并清理两套主题的文件与方案注册。
-- **状态**：双击根目录的 `status.bat`，查看当前生效的主题，以及光标文件、原始备份是否完整。
+- **卸载**：双击根目录的 `uninstall.bat`，按提示输入 `Y` 确认（`N` 或回车取消）。会还原首次安装前的指针，并清理全部主题的文件、方案注册与配色状态。
+- **状态**：双击根目录的 `status.bat`，查看当前生效的主题、Pixel Neko 的当前配色，以及光标文件、原始备份是否完整。
 
 如果 Windows 弹出“已保护你的电脑”，点“更多信息 → 仍要运行”，或在解压目录打开 PowerShell 执行 `Get-ChildItem -Recurse | Unblock-File`。
+
+## Pixel Neko 配色
+
+Pixel Neko 提供 20 种配色，预览见 [配色一览](themes/pixel-neko/colorways.png)。选配色只在安装时进行，不需要预打包 20 套光标文件：
+
+- 双击 `install.bat` 并选择 Pixel Neko 后，会出现配色菜单：按分组列出 `1–20`，输入编号或 id（如 `sky`）即可；
+- 直接回车使用默认的**草莓粉**；输入 `0` 返回主题选择；输错会提示重输；
+- 命令行用 `-Colorway` 指定：`.\install.bat 1 -Colorway sky`（支持编号 `1–20` 或 id）。不带 `-Colorway` 的 `.\install.bat 1` 直接使用默认草莓粉，不会等待输入；
+- 当前配色记录在 `%LOCALAPPDATA%\PixelNekoSeries\state.json`，`status.bat` 会显示（如 `Pixel Neko · 天空蓝`）；方案名仍是 `Pixel Neko`，安装目录仍是 `Cursors\PixelNeko`。
+
+| 分组 | 配色（编号 名称 id） |
+| --- | --- |
+| 粉红系 | 1 草莓粉 `pink`（默认） · 2 蜜桃粉 `peach` · 3 樱桃红 `cherry` · 4 玫红 `rose` |
+| 橙黄系 | 5 熔岩红 `lava` · 6 珊瑚橙 `coral` · 7 芒果橙 `mango` · 8 柠檬黄 `lemon` · 9 焦糖棕 `caramel` |
+| 青绿系 | 10 薄荷绿 `mint` · 11 薄荷青 `teal` · 12 电光青 `aqua` · 13 青柠绿 `lime` · 14 抹茶绿 `matcha` |
+| 蓝紫系 | 15 天空蓝 `sky` · 16 冰蓝 `ice` · 17 海盐蓝 `ocean` · 18 薰衣草 `lavender` · 19 葡萄紫 `grape` |
+| 中性 | 20 石墨灰 `graphite` |
+
+配色由一个主色自动派生高光、深色细节与动画渐变色。仓库只保存默认配色光标和一张「旧色 → 新色」替换表（`themes/pixel-neko/theme.json` 的 `colorways`），安装时由安装器（PowerShell + Windows 自带的 C#，无 Python 依赖）在目标目录里现场改色；默认配色不执行改色，文件与原始默认光标逐字节一致。Noir Neko、Cyber Neko、Vapor Neko 目前保持固定配色；对它们传 `-Colorway` 会报错。
 
 ## 注意事项
 
 - 在 Windows 11 24H2（build 26100）上实测；**Windows 10 未测试**（17 槽位方案以及位置选择 / 个人选择角色属于 Windows 11）。
 - **Windows 11 设置里的“指针颜色 / 大小”只作用于系统自带光标**：调整大小或颜色会把自定义方案重置为默认光标，此时重新运行 `install.bat` 并选择当前主题即可恢复。静态光标自带五档尺寸，会随显示缩放自动选用合适的一档。
-- **Windows 的浅色 / 深色模式不会切换鼠标指针。** 两套主题都采用深色描边 + 亮色主体，在白底和深底上都能看清。
+- **Windows 的浅色 / 深色模式不会切换鼠标指针。** 四套主题都采用深色描边 + 亮色主体，在白底和深底上都能看清。
 - 四套主题分别安装到 `%LOCALAPPDATA%\Microsoft\Windows\Cursors\` 下的 `PixelNeko`、`NoirNeko`、`CyberNeko`、`VaporNeko` 文件夹，也各自出现在 控制面板 → 鼠标 → 指针 的“方案”下拉框中。
 
 ## 手动安装
@@ -67,7 +89,7 @@
 
 ## 指针角色
 
-两套主题使用同样的角色与文件名：
+四套主题使用同样的角色与文件名：
 
 | 中文名 | Role | 文件 | 类型 |
 | --- | --- | --- | --- |
@@ -91,7 +113,7 @@
 
 ## 自定义配色
 
-目前自定义主色由 `source\make_theme.py`（Pixel Neko 画风）支持：默认主题粉 `#FF7EB6`，`--accent` 接受任意 `#RRGGBB`（支持 3 位简写）或预设名 `pink` / `sky` / `mint` / `lemon` / `lavender`。
+内置的 20 种配色已经覆盖常见颜色；如需列表之外的任意主色，可用 `source\make_theme.py`（Pixel Neko 画风）生成：默认主色 `#FF7EB6`，`--accent` 接受任意 `#RRGGBB`（支持 3 位简写）或预设名 `pink` / `sky` / `mint` / `lemon` / `lavender`。
 
 ```powershell
 python source\make_theme.py --accent sky --out my-sky
@@ -99,7 +121,7 @@ python source\verify.py --dir .\my-sky
 .\install.bat 1 -CursorsDir .\my-sky
 ```
 
-`--out` 相对仓库根目录解析；不传则写入默认主题的 `cursors/`。恢复默认配色时再运行 `.\install.bat 1` 即可。Noir Neko、Cyber Neko、Vapor Neko 目前使用固定配色。
+`--out` 相对仓库根目录解析；不传则写入默认主题的 `cursors/`。恢复默认配色时再运行 `.\install.bat 1` 即可。这种方式生成的是整套自定义光标目录，与安装器内置的 20 种配色无关；Noir Neko、Cyber Neko、Vapor Neko 目前使用固定配色。
 
 <details>
 <summary><strong>开发与验证</strong></summary>
@@ -120,10 +142,11 @@ python source\verify.py --theme pixel-neko
 python source\verify.py --theme noir-neko
 python source\verify.py --theme cyber-neko
 python source\verify.py --theme vapor-neko
+python source\verify_colorways.py   # 校验 Pixel Neko 20 种配色的色板表
 python source\package_release.py    # 生成 dist\PixelNeko-Cursors.zip
 ```
 
-`scripts\test_installer.ps1` 会在当前账户里真实执行多主题冒烟测试（安装、切换、重装、状态自检、卸载还原）；它会临时修改指针，建议只在测试机或专用账户上运行。`verify.py` 与冒烟测试都可用于 CI；仓库自带的工作流在 push / PR 时校验两套主题（纯文档提交除外）。
+`scripts\test_installer.ps1` 会在当前账户里真实执行多主题冒烟测试（安装、配色切换、重装、状态自检、卸载还原）；它会临时修改指针，建议只在测试机或专用账户上运行。`verify.py`、`verify_colorways.py` 与冒烟测试都可用于 CI；仓库自带的工作流在 push / PR 时校验四套主题与配色表（纯文档提交除外）。
 
 </details>
 

@@ -86,9 +86,33 @@ $active = $candidates | Sort-Object @{ Expression = 'GoodRoles'; Descending = $t
 $meta = $active.Meta
 $present = $roles.Count - $active.Missing.Count
 
+# 当前配色（来自安装时写入的 state.json；缺失时回退到主题默认配色）
+$activeColorway = $null
+if ($null -ne $meta.colorways -and @($meta.colorways).Count -gt 0) {
+  $cwList = @($meta.colorways)
+  $savedColorway = ''
+  $stateFile = Join-Path $env:LOCALAPPDATA 'PixelNekoSeries\state.json'
+  if (Test-Path -LiteralPath $stateFile -PathType Leaf) {
+    try {
+      $state = Get-Content -LiteralPath $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
+      if ([string]$state.theme -eq [string]$meta.id) { $savedColorway = [string]$state.colorway }
+    } catch { }
+  }
+  if (-not [string]::IsNullOrWhiteSpace($savedColorway)) {
+    foreach ($c in $cwList) { if ([string]$c.id -eq $savedColorway) { $activeColorway = $c; break } }
+  }
+  if ($null -eq $activeColorway) {
+    foreach ($c in $cwList) { if ($c.default -eq $true) { $activeColorway = $c; break } }
+    if ($null -eq $activeColorway) { $activeColorway = $cwList[0] }
+  }
+}
+
 Write-Host 'Pixel Neko 系列 · 状态自检'
 Write-Host '----------------------------------------'
 Write-Host ("当前主题   : " + [string]$meta.displayName + "（" + [string]$meta.id + "）")
+if ($null -ne $activeColorway) {
+  Write-Host ("当前配色   : " + [string]$activeColorway.name + "（" + [string]$activeColorway.id + "）")
+}
 Write-Host ("安装目录   : " + $active.Dest)
 if ($active.Missing.Count -gt 0) {
   Write-Host ("光标文件   : " + $present + "/" + $roles.Count + "（缺少: " + ($active.Missing -join ', ') + "）")
@@ -123,5 +147,7 @@ if ($warnings.Count -gt 0) {
   Write-Host '再运行根目录的 install.bat 并选择该主题即可（不会覆盖已有的原始备份）。'
   exit 1
 }
-Write-Host ('结论: 正常，' + [string]$meta.displayName + ' 已生效。')
+$conclusionName = [string]$meta.displayName
+if ($null -ne $activeColorway) { $conclusionName += ' · ' + [string]$activeColorway.name }
+Write-Host ('结论: 正常，' + $conclusionName + ' 已生效。')
 exit 0

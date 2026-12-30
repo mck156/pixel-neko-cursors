@@ -2,17 +2,19 @@
   Pixel Neko 系列指针主题 - 安装脚本（当前用户，无需管理员）
   通常由根目录的 install.bat 调用：
     .\install.bat              显示菜单（1 Pixel Neko / 2 Noir Neko / 3 Cyber Neko / 4 Vapor Neko / 0 退出）
-    .\install.bat 1|2|3|4      直接切换到对应主题
-    .\install.bat cyber-neko   主题 ID 或别名（pixel / noir / cyber / vapor 等）也认
+    .\install.bat 1            直接切换到 Pixel Neko；有配色的主题会先询问配色
+    .\install.bat 1 -Colorway sky   直接安装 Pixel Neko 的天空蓝配色（也接受 1–20 编号）
+    .\install.bat 2|3|4        直接切换到其他主题（主题 ID 或别名也认）
   也可以直接运行（开发 / 自动化）：
     powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Menu
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Theme <1|2|别名|id> [-CursorsDir <目录>]
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -ThemeDir .\themes\noir-neko [-CursorsDir <目录>]
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Theme <1|2|别名|id> [-Colorway <1-20|id>] [-CursorsDir <目录>]
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -ThemeDir .\themes\noir-neko [-Colorway <1-20|id>] [-CursorsDir <目录>]
 #>
 param(
   [string]$Theme = '',
   [string]$ThemeDir = '',
   [string]$CursorsDir = '',
+  [string]$Colorway = '',
   [switch]$Menu
 )
 $ErrorActionPreference = 'Stop'
@@ -72,6 +74,52 @@ function Get-ThemeList {
   return @($list | Sort-Object Order, Id)
 }
 
+function Get-ColorwayList {
+  param($Meta)
+  if ($null -eq $Meta.colorways) { return @() }
+  return @($Meta.colorways)
+}
+
+function Get-DefaultColorway {
+  param($Meta)
+  $list = @(Get-ColorwayList $Meta)
+  foreach ($c in $list) { if ($c.default -eq $true) { return $c } }
+  if ($list.Count -gt 0) { return $list[0] }
+  return $null
+}
+
+function Resolve-Colorway {
+  param($Meta, [string]$Value)
+  $list = @(Get-ColorwayList $Meta)
+  $v = $Value.Trim()
+  if ([string]::IsNullOrWhiteSpace($v)) { return Get-DefaultColorway $Meta }
+  $idx = 0
+  if ([int]::TryParse($v, [ref]$idx)) {
+    if ($idx -ge 1 -and $idx -le $list.Count) { return $list[$idx - 1] }
+    return $null
+  }
+  foreach ($c in $list) {
+    if (([string]$c.id).ToLowerInvariant() -eq $v.ToLowerInvariant() -or ([string]$c.name) -eq $v) { return $c }
+  }
+  return $null
+}
+
+function Get-ColorwayHint {
+  param($Meta)
+  $list = @(Get-ColorwayList $Meta)
+  $parts = @()
+  for ($i = 0; $i -lt $list.Count; $i++) { $parts += ("" + ($i + 1) + "=" + [string]$list[$i].id) }
+  return ($parts -join '，')
+}
+
+function Get-SavedState {
+  $p = Join-Path $env:LOCALAPPDATA 'PixelNekoSeries\state.json'
+  if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { return $null }
+  try { return (Get-Content -LiteralPath $p -Raw -Encoding UTF8 | ConvertFrom-Json) } catch { return $null }
+}
+
+$chosenColorway = $null
+
 if ($Menu) {
   $themes = @(Get-ThemeList)
   if ($themes.Count -eq 0) { throw 'themes 文件夹里没有可用的主题（缺少 theme.json）。' }
@@ -80,6 +128,7 @@ if ($Menu) {
   if ($null -ne $regKey) {
     try { $currentScheme = [string]$regKey.GetValue('') } finally { $regKey.Close() }
   }
+  $savedState = Get-SavedState
   $selected = $null
   while ($true) {
     Write-Host ''
@@ -91,7 +140,16 @@ if ($Menu) {
       $desc = ''
       if ($null -ne $t.Meta.description -and -not [string]::IsNullOrWhiteSpace([string]$t.Meta.description)) { $desc = ' · ' + [string]$t.Meta.description }
       $mark = ''
-      if ($currentScheme -and $currentScheme -eq [string]$t.Meta.schemeName) { $mark = '   ← 当前生效' }
+      if ($currentScheme -and $currentScheme -eq [string]$t.Meta.schemeName) {
+        $mark = '   ← 当前生效'
+        $cwList = @(Get-ColorwayList $t.Meta)
+        if ($cwList.Count -gt 0) {
+          $cwNow = $null
+          if ($null -ne $savedState -and [string]$savedState.theme -eq [string]$t.Meta.id -and -not [string]::IsNullOrWhiteSpace([string]$savedState.colorway)) { $cwNow = Resolve-Colorway $t.Meta ([string]$savedState.colorway) }
+          if ($null -eq $cwNow) { $cwNow = Get-DefaultColorway $t.Meta }
+          if ($null -ne $cwNow) { $mark += ' · 配色：' + [string]$cwNow.name }
+        }
+      }
       Write-Host ("  [" + $num + "] " + [string]$t.Meta.displayName + $desc + $mark)
     }
     Write-Host '  [0] 退出'
@@ -102,9 +160,53 @@ if ($Menu) {
     $idx = 0
     if ([int]::TryParse($choice, [ref]$idx) -and $idx -ge 1 -and $idx -le $themes.Count) {
       $selected = $themes[$idx - 1]
-      break
+    } else {
+      Write-Host ("输入无效，请输入 0 到 " + $themes.Count + " 之间的编号。")
+      continue
     }
-    Write-Host ("输入无效，请输入 0 到 " + $themes.Count + " 之间的编号。")
+    $cwList = @(Get-ColorwayList $selected.Meta)
+    if ($cwList.Count -gt 0) {
+      $defaultCw = Get-DefaultColorway $selected.Meta
+      $defaultName = [string]$defaultCw.name
+      $picked = $null
+      while ($true) {
+        Write-Host ''
+        Write-Host ("" + [string]$selected.Meta.displayName + " · 请选择配色（直接回车 = 默认：" + $defaultName + "）：")
+        $groups = [ordered]@{}
+        foreach ($c in $cwList) {
+          $g = [string]$c.group
+          if ([string]::IsNullOrWhiteSpace($g)) { $g = '其他' }
+          if (-not $groups.Contains($g)) { $groups[$g] = New-Object System.Collections.Generic.List[object] }
+          $groups[$g].Add($c)
+        }
+        $n = 1
+        foreach ($g in $groups.Keys) {
+          $parts = @()
+          foreach ($c in $groups[$g]) {
+            $label = ("" + $n + " " + [string]$c.name)
+            if ($c.default -eq $true) { $label += '（默认）' }
+            $parts += $label
+            $n++
+          }
+          Write-Host ("  " + $g + "： " + ($parts -join '   '))
+        }
+        Write-Host ("  输入 1–" + $cwList.Count + " 编号或 id（如 sky）；0 返回主题选择。")
+        $ans = Read-Host '配色'
+        if ($null -eq $ans -or [string]::IsNullOrWhiteSpace($ans)) { $picked = Get-DefaultColorway $selected.Meta; break }
+        $ans = $ans.Trim()
+        if ($ans -eq '0') { $selected = $null; break }
+        $found = Resolve-Colorway $selected.Meta $ans
+        if ($null -eq $found) {
+          Write-Host ("无效的配色：" + $ans + "。可用：" + (Get-ColorwayHint $selected.Meta))
+          continue
+        }
+        $picked = $found
+        break
+      }
+      if ($null -eq $selected) { continue }
+      $chosenColorway = $picked
+    }
+    break
   }
   $themeDir = $selected.Dir
 } elseif (-not [string]::IsNullOrWhiteSpace($ThemeDir)) {
@@ -135,6 +237,25 @@ foreach ($field in 'id','displayName','schemeName','installDir') {
 $ThemeName = [string]$meta.schemeName
 $installDirName = [string]$meta.installDir
 $displayName = [string]$meta.displayName
+
+# 解析并校验配色（菜单模式已经在上面选好；命令行模式在这里解析）
+$colorwayList = @(Get-ColorwayList $meta)
+if (-not $Menu) {
+  if (-not [string]::IsNullOrWhiteSpace($Colorway)) {
+    if ($colorwayList.Count -eq 0) { throw "主题 $displayName 没有可选配色（-Colorway 仅适用于支持配色的主题）。" }
+    $chosenColorway = Resolve-Colorway $meta $Colorway
+    if ($null -eq $chosenColorway) { throw "找不到配色：$Colorway。可用配色编号/ID：" + (Get-ColorwayHint $meta) }
+  } elseif ($colorwayList.Count -gt 0) {
+    $chosenColorway = Get-DefaultColorway $meta
+  }
+}
+$colorwayId = ''
+$colorwayName = ''
+if ($null -ne $chosenColorway) {
+  $colorwayId = [string]$chosenColorway.id
+  $colorwayName = [string]$chosenColorway.name
+  if ([string]::IsNullOrWhiteSpace($colorwayId)) { throw '所选配色缺少 id。' }
+}
 
 if ([string]::IsNullOrWhiteSpace($CursorsDir)) {
   $src = Join-Path $themeDir 'cursors'
@@ -171,9 +292,31 @@ if (-not (Test-Path -LiteralPath $backupFile -PathType Leaf)) {
 }
 if (Test-Path -LiteralPath $legacyDataDir) { Remove-Item -LiteralPath $legacyDataDir -Recurse -Force -ErrorAction SilentlyContinue }
 
-# 2. 复制光标文件
+# 2. 复制光标文件；若选了非默认配色，按配色表在目标目录里现场改色
 New-Item -ItemType Directory -Path $dest -Force | Out-Null
 Copy-Item -Path (Join-Path $src '*') -Destination $dest -Force
+if ($null -ne $chosenColorway -and $null -ne $chosenColorway.palette) {
+  $props = @($chosenColorway.palette.PSObject.Properties)
+  if ($props.Count -eq 0) { throw "配色 $colorwayId 缺少 palette 数据。" }
+  if (-not ('PixelNeko.Recolor' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'Recolor.cs') }
+  $from = New-Object System.Collections.Generic.List[int]
+  $to = New-Object System.Collections.Generic.List[int]
+  foreach ($prop in $props) {
+    $k = ([string]$prop.Name).TrimStart('#')
+    $v = ([string]$prop.Value).TrimStart('#')
+    if ($k -notmatch '^[0-9A-Fa-f]{6}$' -or $v -notmatch '^[0-9A-Fa-f]{6}$') { throw "配色 $colorwayId 的 palette 含无效颜色：$($prop.Name) -> $($prop.Value)" }
+    $from.Add([Convert]::ToInt32($k, 16))
+    $to.Add([Convert]::ToInt32($v, 16))
+  }
+  $fa = $from.ToArray(); $ta = $to.ToArray()
+  foreach ($f in (Get-ChildItem -LiteralPath $dest -File)) {
+    $bytes = [System.IO.File]::ReadAllBytes($f.FullName)
+    if ($f.Extension -ieq '.ani') { $newBytes = [PixelNeko.Recolor]::Ani($bytes, $fa, $ta) } else { $newBytes = [PixelNeko.Recolor]::Cur($bytes, $fa, $ta) }
+    if ($newBytes.Length -ne $bytes.Length) { throw "改色后文件大小变化：$($f.Name)" }
+    [System.IO.File]::WriteAllBytes($f.FullName, $newBytes)
+  }
+  Write-Host "已按「$colorwayName」配色现场生成光标文件。"
+}
 
 # 3. 写入 HKCU\Control Panel\Cursors 并注册方案名
 $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Cursors', $true)
@@ -198,7 +341,19 @@ try {
   $schemes.Close()
 }
 
-# 4. 让系统立即重新加载指针
+# 4. 记录当前主题与配色，供 status.bat 显示
+New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
+$stateObj = [ordered]@{
+  theme = [string]$meta.id
+  themeName = $displayName
+  colorway = $colorwayId
+  colorwayName = $colorwayName
+  updatedAt = (Get-Date).ToString('o')
+}
+$stateJson = $stateObj | ConvertTo-Json
+[System.IO.File]::WriteAllText((Join-Path $dataDir 'state.json'), $stateJson, (New-Object System.Text.UTF8Encoding($false)))
+
+# 5. 让系统立即重新加载指针
 $signature = @'
 using System;
 using System.Runtime.InteropServices;
@@ -218,9 +373,11 @@ if (-not [PixelNeko.Native]::RefreshCursors()) {
   Write-Warning '已写入设置，但立即刷新指针失败；注销或重启后会生效。'
 }
 
+$appliedLabel = $displayName
+if (-not [string]::IsNullOrWhiteSpace($colorwayName)) { $appliedLabel = $displayName + ' · ' + $colorwayName }
 Write-Host ''
-Write-Host "$displayName 指针主题已应用！"
+Write-Host "$appliedLabel 指针主题已应用！"
 Write-Host "光标文件：$dest"
-Write-Host '想切换主题：再运行根目录的 install.bat，按菜单选择另一主题。'
+Write-Host '想切换主题或配色：再运行根目录的 install.bat，按菜单选择即可。'
 Write-Host '想还原：运行根目录的 uninstall.bat。'
 Write-Host '提示：Windows 11 设置里的“指针颜色/大小”只作用于系统自带光标；调整后若变回默认，再运行一次 install.bat 即可。'

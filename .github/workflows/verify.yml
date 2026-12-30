@@ -46,6 +46,10 @@ jobs:
       - name: Validate cursor files (${{ matrix.theme }})
         shell: pwsh
         run: python source/verify.py --theme ${{ matrix.theme }}
+      - name: Validate Pixel Neko colorways
+        if: matrix.theme == 'pixel-neko'
+        shell: pwsh
+        run: python source/verify_colorways.py
       - name: Build release zip
         shell: pwsh
         run: python source/package_release.py dist/PixelNeko-Cursors.zip
