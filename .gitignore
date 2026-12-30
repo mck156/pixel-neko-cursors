@@ -5,6 +5,8 @@ __pycache__/
 # Generated intermediates
 source/frames/
 dist/
+# Cursor files rendered from theme.art (installer generates them on the fly)
+themes/*/cursors/
 
 # Local test / OS cruft
 .it/

@@ -35,9 +35,10 @@ jobs:
           python-version: "3.12"
       - name: Install Pillow
         run: python -m pip install --disable-pip-version-check "pillow==12.3.0"
-      - name: Regenerate cursors and check for drift
+      - name: Check art templates and regenerate reference cursors
         shell: pwsh
         run: |
+          python source/build_theme_art.py --check
           python source/make_theme.py
           python source/make_noir_theme.py
           python source/make_cyber_theme.py
@@ -50,6 +51,10 @@ jobs:
         if: matrix.theme == 'pixel-neko'
         shell: pwsh
         run: python source/verify_colorways.py
+      - name: Verify script renderer matches Python generators
+        if: matrix.theme == 'pixel-neko'
+        shell: pwsh
+        run: python source/verify_render.py
       - name: Build release zip
         shell: pwsh
         run: python source/package_release.py dist/PixelNeko-Cursors.zip

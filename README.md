@@ -5,7 +5,7 @@
 
 **简体中文** | [English](README.en.md)
 
-四套原创的像素猫 Windows 鼠标指针主题。每套覆盖 Windows 11 鼠标属性的全部 17 个角色（含「位置选择」「个人选择」），静态光标内嵌 32/48/64/96/128 五档尺寸，后台运行与忙两个动画各 8 帧；所有像素画均为原创。Pixel Neko 另有 20 种配色，安装时现场生成。
+四套原创的像素猫 Windows 鼠标指针主题。每套覆盖 Windows 11 鼠标属性的全部 17 个角色（含「位置选择」「个人选择」），静态光标内嵌 32/48/64/96/128 五档尺寸，后台运行与忙两个动画各 8 帧；所有像素画均为原创。**仓库不包含预生成的 `.cur` / `.ani` 文件**：每套主题只保存 16×16 像素模板，安装时由安装器现场生成全部光标文件（无需 Python）。Pixel Neko 另有 20 种配色，同样在安装时生成。
 
 ## 主题
 
@@ -50,7 +50,7 @@
 .\install.bat cyber-neko         # 也接受主题 ID 或别名（pixel / noir / cyber / vapor）
 ```
 
-- **下载**：从 [Releases](https://github.com/mck156/pixel-neko-cursors/releases) 下载 **v1.0.2** 的 `PixelNeko-Cursors.zip`（包含全部四套主题与安装器；Pixel Neko 的 20 色选择在 `main` 上，尚未纳入该 Release），或者在仓库页面点 `Code → Download ZIP` / `git clone`（含最新配色功能）。
+- **下载**：从 [Releases](https://github.com/mck156/pixel-neko-cursors/releases) 下载 **v1.0.2** 的 `PixelNeko-Cursors.zip`（四套主题与安装器；该版本仍带预生成光标文件，也没有 Pixel Neko 的 20 色选择），或者在仓库页面点 `Code → Download ZIP` / `git clone`（`main` 为纯脚本安装版：不含预生成光标，安装时现场生成，含 20 色选择）。
 - **备份**：首次安装会把当前指针设置保存到 `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`；之后切换主题不会覆盖它。旧版本保存在 `%LOCALAPPDATA%\PixelNeko` 下的备份会自动迁移。
 - **卸载**：双击根目录的 `uninstall.bat`，按提示输入 `Y` 确认（`N` 或回车取消）。会还原首次安装前的指针，并清理全部主题的文件、方案注册与配色状态。
 - **状态**：双击根目录的 `status.bat`，查看当前生效的主题、Pixel Neko 的当前配色，以及光标文件、原始备份是否完整。
@@ -74,7 +74,7 @@ Pixel Neko 提供 20 种配色，预览见 [配色一览](themes/pixel-neko/colo
 | 蓝紫系 | 15 天空蓝 `sky` · 16 冰蓝 `ice` · 17 海盐蓝 `ocean` · 18 薰衣草 `lavender` · 19 葡萄紫 `grape` |
 | 中性 | 20 石墨灰 `graphite` |
 
-配色由一个主色自动派生高光、深色细节与动画渐变色。仓库只保存默认配色光标和一张「旧色 → 新色」替换表（`themes/pixel-neko/theme.json` 的 `colorways`），安装时由安装器（PowerShell + Windows 自带的 C#，无 Python 依赖）在目标目录里现场改色；默认配色不执行改色，文件与原始默认光标逐字节一致。Noir Neko、Cyber Neko、Vapor Neko 目前保持固定配色；对它们传 `-Colorway` 会报错。
+配色由一个主色自动派生高光、深色细节与动画渐变色。仓库只保存默认像素模板与一张「旧色 → 新色」替换表（`themes/pixel-neko/theme.json` 的 `colorways`），安装时安装器（PowerShell + Windows 自带的 C#，无 Python 依赖）先从 `theme.art` 生成默认光标，再按替换表改色；默认配色不执行改色。Noir Neko、Cyber Neko、Vapor Neko 目前保持固定配色；对它们传 `-Colorway` 会报错。
 
 ## 注意事项
 
@@ -83,9 +83,14 @@ Pixel Neko 提供 20 种配色，预览见 [配色一览](themes/pixel-neko/colo
 - **Windows 的浅色 / 深色模式不会切换鼠标指针。** 四套主题都采用深色描边 + 亮色主体，在白底和深底上都能看清。
 - 四套主题分别安装到 `%LOCALAPPDATA%\Microsoft\Windows\Cursors\` 下的 `PixelNeko`、`NoirNeko`、`CyberNeko`、`VaporNeko` 文件夹，也各自出现在 控制面板 → 鼠标 → 指针 的“方案”下拉框中。
 
-## 手动安装
+## 光标是怎么生成的
 
-不想运行脚本时：进入 `themes/<主题>`，把 `cursors` 文件夹复制到固定位置，在 控制面板 → 鼠标 → 指针 里逐个角色点“浏览”选择对应文件（见下表），最后点“应用”。
+所有主题的光标文件都在安装时现场生成，仓库和压缩包里没有 `.cur` / `.ani`：
+
+- 每套主题的 `themes/<主题>/theme.art` 是约 10KB 的纯文本模板：一张调色板加 31 帧 16×16 的字符像素画（15 个静态角色 + 后台运行 8 帧 + 忙 8 帧）。
+- 安装器（`scripts\install.ps1`）通过 Windows 自带的 `Add-Type` 编译 `scripts\CursorBuilder.cs`，把模板按最近邻放大并封装为多尺寸 `.cur`、RIFF `.ani`，写入 `%LOCALAPPDATA%\Microsoft\Windows\Cursors\<主题目录>`；用户机器不需要 Python 或 Pillow。
+- 每套主题的生成结果与对应 Python 生成器（美术源码）的输出逐字节一致；默认配色与旧版本的文件完全一致。
+- 想手动选择光标文件时：在有 Python + Pillow 的机器上运行（见下方“开发与验证”）`python source\make_theme.py --out .\out`（其他主题用 `make_noir_theme.py` / `make_cyber_theme.py` / `make_vapor_theme.py`），再在 控制面板 → 鼠标 → 指针 里逐个角色点“浏览”选择 `out` 中的对应文件（见下表），最后点“应用”。正常使用不需要这一步，直接运行 `install.bat` 即可。
 
 ## 指针角色
 
@@ -130,10 +135,13 @@ python source\verify.py --dir .\my-sky
 
 ```powershell
 python -m pip install "pillow==12.3.0"
-python source\make_theme.py         # Pixel Neko 光标
-python source\make_noir_theme.py    # Noir Neko 光标
-python source\make_cyber_theme.py   # Cyber Neko 光标
-python source\make_vapor_theme.py   # Vapor Neko 光标
+python source\make_theme.py         # Pixel Neko 参考光标（写入已忽略的 themes\pixel-neko\cursors）
+python source\make_noir_theme.py    # Noir Neko 参考光标
+python source\make_cyber_theme.py   # Cyber Neko 参考光标
+python source\make_vapor_theme.py   # Vapor Neko 参考光标
+python source\build_theme_art.py    # 从生成器刷新 themes\*\theme.art 模板
+python source\build_theme_art.py --check  # 只检查模板是否与生成器一致
+python source\verify_render.py      # 对照 C# 安装器渲染与 Python 生成器（逐字节）
 python source\make_preview.py       # Pixel Neko 主视觉 / 动图 / 角色一览
 python source\make_noir_preview.py  # Noir Neko 主视觉 / 动图 / 角色一览
 python source\make_cyber_preview.py # Cyber Neko 主视觉 / 动图 / 角色一览
@@ -146,7 +154,7 @@ python source\verify_colorways.py   # 校验 Pixel Neko 20 种配色的色板表
 python source\package_release.py    # 生成 dist\PixelNeko-Cursors.zip
 ```
 
-`scripts\test_installer.ps1` 会在当前账户里真实执行多主题冒烟测试（安装、配色切换、重装、状态自检、卸载还原）；它会临时修改指针，建议只在测试机或专用账户上运行。`verify.py`、`verify_colorways.py` 与冒烟测试都可用于 CI；仓库自带的工作流在 push / PR 时校验四套主题与配色表（纯文档提交除外）。
+`make_*_theme.py` 是美术源码，默认输出的 `themes\<主题>\cursors` 只是本地开发时的中间产物（已被 `.gitignore` 忽略）；修改美术后运行 `build_theme_art.py` 更新模板，`verify_render.py` 与 CI 会确认安装器生成的字节与 Python 生成器一致。`scripts\test_installer.ps1` 会在当前账户里真实执行多主题冒烟测试（模板生成、配色切换、重装、自定义目录、状态自检、卸载还原）；它会临时修改指针，建议只在测试机或专用账户上运行。`verify.py`、`verify_colorways.py`、`verify_render.py` 与冒烟测试都可用于 CI；仓库自带的工作流在 push / PR 时校验四套主题、模板、配色表与安装器（纯文档提交除外）。
 
 </details>
 

@@ -18,5 +18,7 @@
   status.bat     查看当前生效的主题、Pixel Neko 的当前配色与状态
 
 不需要进入 themes 文件夹，也不需要直接运行 scripts 里的 .ps1 文件 —— 上面的 .bat 会自动调用它们。
-Pixel Neko 的 20 种配色在安装时现场生成，不额外打包光标文件；预览见 themes/pixel-neko/colorways.png。
-各主题的预览图和光标文件在 themes 文件夹中；完整说明见 README.md（English: README.en.md），更新记录见 CHANGELOG.md。
+四套主题都不预打包光标文件：仓库只保存像素模板（themes/<主题>/theme.art），安装 / 切换时由安装器
+用 PowerShell + C# 现场生成 17 个 .cur / .ani（无需 Python）。
+Pixel Neko 的 20 种配色这时按配色表现场生成；预览见 themes/pixel-neko/colorways.png。
+各主题的预览图和模板在 themes 文件夹中；完整说明见 README.md（English: README.en.md），更新记录见 CHANGELOG.md。

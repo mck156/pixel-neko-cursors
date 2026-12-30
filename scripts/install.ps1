@@ -1,5 +1,7 @@
 ﻿<#
   Pixel Neko 系列指针主题 - 安装脚本（当前用户，无需管理员）
+  默认从主题文件夹里的 theme.art 像素模板现场生成 17 个光标文件（无需 Python，也不依赖预生成的 .cur/.ani）；
+  传入 -CursorsDir 时改为复制自定义目录（例如 make_theme.py --accent 生成的目录）。
   通常由根目录的 install.bat 调用：
     .\install.bat              显示菜单（1 Pixel Neko / 2 Noir Neko / 3 Cyber Neko / 4 Vapor Neko / 0 退出）
     .\install.bat 1            直接切换到 Pixel Neko；有配色的主题会先询问配色
@@ -257,16 +259,19 @@ if ($null -ne $chosenColorway) {
   if ([string]::IsNullOrWhiteSpace($colorwayId)) { throw '所选配色缺少 id。' }
 }
 
-if ([string]::IsNullOrWhiteSpace($CursorsDir)) {
-  $src = Join-Path $themeDir 'cursors'
+$useTemplate = [string]::IsNullOrWhiteSpace($CursorsDir)
+$artFile = ''
+if ($useTemplate) {
+  $artFile = Join-Path $themeDir 'theme.art'
+  if (-not (Test-Path -LiteralPath $artFile -PathType Leaf)) { throw "找不到主题像素模板：$artFile" }
 } else {
   $src = $CursorsDir
   if (-not [System.IO.Path]::IsPathRooted($src)) { $src = Join-Path (Get-Location).Path $src }
   $src = [System.IO.Path]::GetFullPath($src)
-}
-if (-not (Test-Path -LiteralPath $src -PathType Container)) { throw "找不到光标文件夹：$src" }
-foreach ($file in $roles.Values) {
-  if (-not (Test-Path -LiteralPath (Join-Path $src $file) -PathType Leaf)) { throw "缺少光标文件：$file（目录：$src）" }
+  if (-not (Test-Path -LiteralPath $src -PathType Container)) { throw "找不到光标文件夹：$src" }
+  foreach ($file in $roles.Values) {
+    if (-not (Test-Path -LiteralPath (Join-Path $src $file) -PathType Leaf)) { throw "缺少光标文件：$file（目录：$src）" }
+  }
 }
 
 $dest = Join-Path $env:LOCALAPPDATA "Microsoft\Windows\Cursors\$installDirName"
@@ -292,9 +297,19 @@ if (-not (Test-Path -LiteralPath $backupFile -PathType Leaf)) {
 }
 if (Test-Path -LiteralPath $legacyDataDir) { Remove-Item -LiteralPath $legacyDataDir -Recurse -Force -ErrorAction SilentlyContinue }
 
-# 2. 复制光标文件；若选了非默认配色，按配色表在目标目录里现场改色
+# 2. 生成（或复制自定义目录的）光标文件；若选了非默认配色，按配色表在目标目录里现场改色
 New-Item -ItemType Directory -Path $dest -Force | Out-Null
-Copy-Item -Path (Join-Path $src '*') -Destination $dest -Force
+if ($useTemplate) {
+  if (-not ('PixelNeko.CursorBuilder' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'CursorBuilder.cs') }
+  $built = [PixelNeko.CursorBuilder]::Build($artFile, $dest, $displayName)
+  if ($built -ne $roles.Count) { throw "生成光标数量不符：$built（应为 $($roles.Count)）" }
+  foreach ($file in $roles.Values) {
+    if (-not (Test-Path -LiteralPath (Join-Path $dest $file) -PathType Leaf)) { throw "生成光标失败：缺少 $file" }
+  }
+  Write-Host "已按像素模板现场生成 $($roles.Count) 个光标文件。"
+} else {
+  Copy-Item -Path (Join-Path $src '*') -Destination $dest -Force
+}
 if ($null -ne $chosenColorway -and $null -ne $chosenColorway.palette) {
   $props = @($chosenColorway.palette.PSObject.Properties)
   if ($props.Count -eq 0) { throw "配色 $colorwayId 缺少 palette 数据。" }

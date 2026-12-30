@@ -136,14 +136,23 @@ Assert-True (-not (Test-ByteSequence $bytesDef $skyBgra)) 'default colorway shou
 $stateDef = Get-Content -LiteralPath $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
 Assert-True ([string]$stateDef.colorway -eq 'pink') 'state.json should report pink after default reinstall'
 
-Write-Host "== reinstall $($themes[0].Id) with explicit -CursorsDir"
-$out2 = & $installScript -ThemeDir $themes[0].Dir -CursorsDir (Join-Path $themes[0].Dir 'cursors') 2>&1 | Out-String
-if (-not $?) { throw "reinstall with -CursorsDir failed -> $out2" }
-Assert-True (-not ($out2 -match 'WARNING')) "reinstall with -CursorsDir gave a warning -> $out2"
-$h2 = (Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash
-Assert-True ($h2 -eq $firstHash) 'backup unchanged after reinstall'
-$st2 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $statusScript 2>&1 | Out-String
-Assert-True ($LASTEXITCODE -eq 0) "status should exit 0 after reinstall -> $st2"
+Write-Host "== render and reinstall $($themes[0].Id) with explicit -CursorsDir"
+$renderScript = Join-Path $PSScriptRoot 'render_theme.ps1'
+$customDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pixel-neko-custom-" + [guid]::NewGuid().ToString('N'))
+try {
+    $renderOut = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $renderScript -ThemeDir $themes[0].Dir -OutDir $customDir 2>&1 | Out-String
+    Assert-True ($LASTEXITCODE -eq 0) "render_theme.ps1 failed -> $renderOut"
+    Assert-True ((Get-ChildItem -LiteralPath $customDir -File | Measure-Object).Count -eq 17) 'rendered custom dir should contain 17 files'
+    $out2 = & $installScript -ThemeDir $themes[0].Dir -CursorsDir $customDir 2>&1 | Out-String
+    if (-not $?) { throw "reinstall with -CursorsDir failed -> $out2" }
+    Assert-True (-not ($out2 -match 'WARNING')) "reinstall with -CursorsDir gave a warning -> $out2"
+    $h2 = (Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash
+    Assert-True ($h2 -eq $firstHash) 'backup unchanged after reinstall'
+    $st2 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $statusScript 2>&1 | Out-String
+    Assert-True ($LASTEXITCODE -eq 0) "status should exit 0 after reinstall -> $st2"
+} finally {
+    if (Test-Path -LiteralPath $customDir) { Remove-Item -LiteralPath $customDir -Recurse -Force -ErrorAction SilentlyContinue }
+}
 
 Write-Host '== uninstall'
 $out3 = & $uninstallScript -Yes 2>&1 | Out-String

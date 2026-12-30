@@ -5,7 +5,7 @@
 
 [简体中文](README.md) | **English**
 
-Four original pixel-art cat cursor themes for Windows. Each covers all 17 cursor roles in Windows 11's Mouse Properties (including Pin and Person), embeds five sizes for static cursors (32 / 48 / 64 / 96 / 128 px), and includes two 8-frame animations (Working in Background and Busy). All pixel art is original. Pixel Neko adds 20 optional colorways, generated during installation.
+Four original pixel-art cat cursor themes for Windows. Each covers all 17 cursor roles in Windows 11's Mouse Properties (including Pin and Person), embeds five sizes for static cursors (32 / 48 / 64 / 96 / 128 px), and includes two 8-frame animations (Working in Background and Busy). All pixel art is original. **The repository ships no prebuilt `.cur` / `.ani` files**: each theme stores a 16x16 pixel template, and the installer generates all cursor files at install time (no Python needed). Pixel Neko adds 20 optional colorways, also generated during installation.
 
 ## Themes
 
@@ -50,7 +50,7 @@ From a terminal you can skip the menu:
 .\install.bat cyber-neko         # theme IDs and aliases (pixel / noir / cyber / vapor) also work
 ```
 
-- **Download**: get **v1.0.2** `PixelNeko-Cursors.zip` from [Releases](https://github.com/mck156/pixel-neko-cursors/releases) (all four themes and the installer; the 20 Pixel Neko colorways are on `main` and not yet in that Release), or use `Code → Download ZIP` / `git clone` on the repository page for the latest colorway support.
+- **Download**: get **v1.0.2** `PixelNeko-Cursors.zip` from [Releases](https://github.com/mck156/pixel-neko-cursors/releases) (all four themes and the installer; that release still contains prebuilt cursor files and has no Pixel Neko colorways), or use `Code → Download ZIP` / `git clone` on the repository page (`main` is the script-generated installer: no prebuilt cursors, generated at install time, with the 20 colorways).
 - **Backup**: the first install saves your current cursors to `%LOCALAPPDATA%\PixelNekoSeries\backup\cursors-original.reg`; switching themes never overwrites it. A backup saved by older versions under `%LOCALAPPDATA%\PixelNeko` is migrated automatically.
 - **Uninstall**: double-click `uninstall.bat` in the repository root and confirm with `Y` (`N` or Enter cancels). It restores the cursors from before the first install and removes all themes' files, scheme registrations and colorway state.
 - **Status**: double-click `status.bat` in the repository root to see the active theme, Pixel Neko's current colorway, and whether cursor files and the original backup are intact.
@@ -74,7 +74,7 @@ Pixel Neko offers 20 colorways; see the [colorway preview](themes/pixel-neko/col
 | Blues & purples | 15 Sky Blue `sky` · 16 Ice Blue `ice` · 17 Sea Salt Blue `ocean` · 18 Lavender `lavender` · 19 Grape Purple `grape` |
 | Neutral | 20 Graphite `graphite` |
 
-A colorway is derived from one accent color (highlights, dark details and animation gradients are generated automatically). The repository stores only the default cursor files and an old-to-new color table in `colorways` inside `themes/pixel-neko/theme.json`. During installation a PowerShell + C# helper (built into Windows, no Python required) recolors the copied cursor files in place. The default colorway skips recoloring and is byte-identical to the original files. Noir Neko, Cyber Neko and Vapor Neko keep fixed palettes for now; passing `-Colorway` for them is an error.
+A colorway is derived from one accent color (highlights, dark details and animation gradients are generated automatically). The repository stores only the default pixel template and an old-to-new color table in `colorways` inside `themes/pixel-neko/theme.json`. During installation the PowerShell + C# installer (built into Windows, no Python required) first generates the default cursors from `theme.art`, then applies the color table; the default colorway skips recoloring. Noir Neko, Cyber Neko and Vapor Neko keep fixed palettes for now; passing `-Colorway` for them is an error.
 
 ## Notes
 
@@ -83,9 +83,14 @@ A colorway is derived from one accent color (highlights, dark details and animat
 - **Windows light/dark mode does not switch mouse cursors.** All themes use dark outlines with bright fills, so they stay readable on light and dark backgrounds.
 - The themes install to the `PixelNeko`, `NoirNeko`, `CyberNeko` and `VaporNeko` folders under `%LOCALAPPDATA%\Microsoft\Windows\Cursors\`, and each appears in the Scheme dropdown under Control Panel → Mouse → Pointers.
 
-## Manual install
+## How cursors are generated
 
-If you prefer not to run scripts: open `themes/<theme>`, copy its `cursors` folder to a permanent location, then use Control Panel → Mouse → Pointers to "Browse" to the matching file for each role (see the table below) and click "Apply".
+Every theme's cursor files are generated at install time; neither the repository nor the zip contains `.cur` / `.ani` files:
+
+- Each `themes/<theme>/theme.art` is a plain-text template of about 10KB: one palette plus 31 frames of 16x16 character pixel art (15 static roles + 8 Working frames + 8 Busy frames).
+- The installer (`scripts\install.ps1`) compiles `scripts\CursorBuilder.cs` through Windows' built-in `Add-Type`, scales the frames with nearest-neighbor and packs them into multi-size `.cur` files and RIFF `.ani` files under `%LOCALAPPDATA%\Microsoft\Windows\Cursors\<theme folder>`. No Python or Pillow is needed on the user's machine.
+- Each theme's generated bytes are identical to the output of its Python generator (the art source); the default Pixel Neko files are identical to those from older releases.
+- To pick cursor files by hand: on a machine with Python + Pillow, run `python source\make_theme.py --out .\out` (use `make_noir_theme.py` / `make_cyber_theme.py` / `make_vapor_theme.py` for the other themes), then in Control Panel → Mouse → Pointers click "Browse" for each role (see the table below) and choose the matching file in `out`, then click "Apply". Normal use does not need this; just run `install.bat`.
 
 ## Cursor roles
 
@@ -130,10 +135,13 @@ Requires Python 3 and Pillow 12.3.0 (preview generation additionally needs the M
 
 ```powershell
 python -m pip install "pillow==12.3.0"
-python source\make_theme.py         # Pixel Neko cursors
-python source\make_noir_theme.py    # Noir Neko cursors
-python source\make_cyber_theme.py   # Cyber Neko cursors
-python source\make_vapor_theme.py   # Vapor Neko cursors
+python source\make_theme.py         # Pixel Neko reference cursors (ignored themes\pixel-neko\cursors)
+python source\make_noir_theme.py    # Noir Neko reference cursors
+python source\make_cyber_theme.py   # Cyber Neko reference cursors
+python source\make_vapor_theme.py   # Vapor Neko reference cursors
+python source\build_theme_art.py    # refresh themes\*\theme.art templates from the generators
+python source\build_theme_art.py --check  # check templates without writing
+python source\verify_render.py      # compare the C# installer renderer with the Python generators
 python source\make_preview.py       # Pixel Neko hero / GIF / roles sheet
 python source\make_noir_preview.py  # Noir Neko hero / GIF / roles sheet
 python source\make_cyber_preview.py # Cyber Neko hero / GIF / roles sheet
@@ -146,7 +154,7 @@ python source\verify_colorways.py   # validate the 20 Pixel Neko colorway palett
 python source\package_release.py    # build dist\PixelNeko-Cursors.zip
 ```
 
-`scripts\test_installer.ps1` runs a real multi-theme smoke test in the current account (install, colorway switch, reinstall, status check, uninstall and restore); it temporarily changes cursors, so run it only on a test machine or dedicated account. `verify.py`, `verify_colorways.py` and the smoke test can all be used in CI; the bundled workflow validates all four themes and the colorway table on push / PR (documentation-only commits are skipped).
+`make_*_theme.py` are the art sources; by default they write `themes\<theme>\cursors`, which is only a local development artifact (ignored by `.gitignore`). After changing the art, run `build_theme_art.py` to refresh the templates; `verify_render.py` and CI confirm that the installer generates exactly the Python generators' bytes. `scripts\test_installer.ps1` runs a real multi-theme smoke test in the current account (template generation, colorway switch, reinstall, custom directory, status check, uninstall and restore); it temporarily changes cursors, so run it only on a test machine or dedicated account. `verify.py`, `verify_colorways.py`, `verify_render.py` and the smoke test can all be used in CI; the bundled workflow validates all four themes, the templates, the colorway table and the installer on push / PR (documentation-only commits are skipped).
 
 </details>
 

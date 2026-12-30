@@ -2,12 +2,16 @@
 
 ## 未发布 / Unreleased
 
-- 新功能：**Pixel Neko 20 种配色，安装时现场生成**。`themes/pixel-neko/theme.json` 新增 `colorways`（20 项：名称、分组、默认、`accent` 及由 `make_theme.configure_palette` 派生好的「旧色 → 新色」`palette` 表）；仓库只保存默认配色光标，不预打包任何配色版光标文件，不因配色增加光标文件体积。
+- 新功能：**Pixel Neko 20 种配色，安装时现场生成**。`themes/pixel-neko/theme.json` 新增 `colorways`（20 项：名称、分组、默认、`accent` 及由 `make_theme.configure_palette` 派生好的「旧色 → 新色」`palette` 表）；仓库只保存默认像素模板与色板表，不预打包任何配色版光标文件，不因配色增加光标文件体积。
 - 安装交互：`install.bat` 选择 Pixel Neko 后进入配色二级菜单（按分组列出 1–20，支持编号或 id，回车 = 默认草莓粉，`0` 返回主题选择，输错重输）；新增 `-Colorway <1-20|id>`，如 `.\install.bat 1 -Colorway sky`。不带 `-Colorway` 的 `.\install.bat 1` 仍直接使用默认草莓粉、不等待输入；对没有配色的主题传 `-Colorway` 或传入未知配色会明确报错。
 - 改色引擎：新增 `scripts/Recolor.cs`，由 `install.ps1` 用 Windows 自带的 `Add-Type` 编译（无需 Python/Pillow），解析 `.cur` 的所有 32 位 BMP 条目与 `.ani` 的每一帧，仅替换像素颜色、不改变任何字节长度；默认配色跳过改色（逐字节与旧默认一致）。已用全部 19 套非默认配色 × 17 个光标文件与 `make_theme.py --accent` 生成结果逐字节比对一致。
 - 状态与清理：安装时写入 `%LOCALAPPDATA%\PixelNekoSeries\state.json`（主题 + 配色）；`status.bat` 显示当前配色（如 `Pixel Neko · 天空蓝`）；`uninstall.bat` 随数据目录一并清理。方案名仍为 `Pixel Neko`，安装目录仍为 `Cursors\PixelNeko`，原始备份逻辑不变。
 - 配色预览：`themes/pixel-neko/colorways.png`（按粉红 / 橙黄 / 青绿 / 蓝紫 / 中性分组）；README 中英文、根目录与主题使用说明新增 20 色表与用法。
 - 校验：新增 `source/verify_colorways.py`（校验 20 项顺序、名称、分组、默认标记与色板表同生成器一致）；CI 增加配色校验步骤；`scripts/test_installer.ps1` 增加 `-Colorway sky` / `-Colorway 15` 安装、像素颜色断言、状态记录与默认配色逐字节恢复断言。
+
+- **纯脚本安装（全部四套主题）**：仓库与发布包不再包含任何预生成的 `.cur` / `.ani` 文件；每套主题新增 `themes/<id>/theme.art`（纯文本模板：一张 ≤16 色调色板 + 31 帧 16×16 字符像素画，约 9.7KB/套），作为美术的安装时数据。`install.ps1` 默认调用新增的 `scripts/CursorBuilder.cs`（Windows 自带 `Add-Type` 编译，无需 Python/Pillow），按最近邻生成 32/48/64/96/128 五档静态光标与 32/48/64/96 四档动画帧并封装为 `.cur` / RIFF `.ani`；`-CursorsDir` 继续用于自定义/开发者目录。
+- 渲染校验：新增 `source/build_theme_art.py`（从现有 Python 美术生成器刷新/检查模板）、`source/verify_render.py` 与 `scripts/render_theme.ps1`（校验安装器 C# 渲染的四套主题共 68 个文件与 Python 生成器逐字节一致）；`scripts/test_installer.ps1` 的 `-CursorsDir` 用例改为先渲染临时目录。CI 增加模板检查与 C# 渲染对照步骤。
+- 仓库移除约 12.6MB 的预生成光标文件（`themes/*/cursors/` 现被 `.gitignore` 忽略，只作为运行 `make_*_theme.py` 时的本地开发中间产物）；README 中英文、根目录与四个主题的 `使用说明.txt` 全部更新为“模板 + 安装时生成”的说明（手动安装改为先用 Python 生成器导出参考文件）。Pixel Neko 的 20 种配色仍在默认模板生成之后按色板表改色。
 
 ## v1.0.2 — 2026-12-29
 
